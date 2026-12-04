@@ -66,6 +66,10 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
   `L.Label("devices.field.alias")` → « Alias : » (deux-points selon la langue, clé `common.label`),
   `L.DisplayName(propriété)` → clé `model.*`, `L.FileSize(octets)` → « 12.5 Go » (`common.size.*`),
   `L.Duration(durée)` → « 3 j » (`common.duration.*`), `L.EnumValue(valeur)` → clé `enum.*`.
+- Message avec du HTML (lien, `<strong>`) : `@L.Html("downloads.deployHint")`. Garder les balises telles quelles en
+  traduisant, avec des guillemets doubles pour les attributs (`<a href="/deploy">`) : une apostrophe devant `{` ouvre une
+  citation ICU. Les paramètres sont encodés en HTML.
+- Accolades à afficher telles quelles : les mettre entre apostrophes, `'{id-clé}:{secret}'`.
 - Un nombre affiché à côté d'un texte (`<strong>3</strong> postes cochés`) : le nombre reste dans la page, le message ne porte
   que le texte (`{count, plural, one {poste coché} other {postes cochés}}`).
 - Viewer (TypeScript) : `t("viewer.connect")`, `t("viewer.devices", { count })` depuis `src/I18n.js`.
@@ -73,7 +77,7 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
 ## Contrôles (tests `Server.Tests/Localization`)
 
 - Chaque message est un ICU valide, avec des formats portables.
-- Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `t("…")`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`.
+- Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `L.Html("…")`, `t("…")`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`.
 - Chaque propriété d'un modèle affichée par `L.DisplayName` a sa clé `model.*`, chaque valeur d'énumération affichée par `L.EnumValue` sa clé `enum.*`.
 - Une traduction n'a que des clés de `fr.json`, avec les mêmes paramètres.
 

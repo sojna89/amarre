@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Remotely.Server.Services.Localization;
 using Remotely.Shared.Entities;
 using Remotely.Shared.Enums;
+using Remotely.Shared.Localization;
 using Remotely.Shared.Models;
 using System;
 using System.Globalization;
@@ -28,6 +29,27 @@ public class LocalizerExtensionsTests
         Assert.AreEqual("Tous les jours", L.EnumValue(RepeatInterval.Daily));
         // Sans clé enum.ScriptingShell.* : le nom de la valeur.
         Assert.AreEqual("PSCore", L.EnumValue(ScriptingShell.PSCore));
+    }
+
+    [TestMethod]
+    public void Html_KeepsMessageMarkup_EncodesArguments()
+    {
+        var catalog = new LocaleCatalog([LocaleCatalog.Parse("fr", """{ "html": "<a href=\"/x\">Lien</a> {name}" }""")]);
+        var localizer = new AmarreStringLocalizer(new MessageLocalizer(catalog), new FrenchOnly());
+        Assert.AreEqual("<a href=\"/x\">Lien</a> &lt;script&gt;", localizer.Html("html", new { name = "<script>" }).Value);
+    }
+
+    private sealed class FrenchOnly : ILanguageProvider
+    {
+        public string CurrentLanguage => "fr";
+        public CultureInfo CurrentCulture => CultureInfo.GetCultureInfo("fr");
+    }
+
+    [TestMethod]
+    public void QuotedBraces_ShownAsIs()
+    {
+        // '{…}' entre apostrophes : accolades affichées telles quelles (format de la clé API).
+        StringAssert.Contains(L["apiKeys.help.header"].Value, "valeur \"{id-clé}:{secret}\" (deux-points");
     }
 
     [TestMethod]

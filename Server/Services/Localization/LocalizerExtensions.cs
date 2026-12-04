@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Reflection;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 
 namespace Remotely.Server.Services.Localization;
@@ -32,6 +34,27 @@ public static class LocalizerExtensions
     {
         var text = localizer[$"enum.{typeof(TEnum).Name}.{value}"];
         return text.ResourceNotFound ? value.ToString() : text.Value;
+    }
+
+    /// <summary>
+    /// Message contenant du HTML (lien, <c>&lt;strong&gt;</c>…) rendu tel quel : <c>@L.Html("downloads.deployHint")</c>.
+    /// Le message vient des fichiers de traduction (livrés ou déposés par l'administrateur du serveur) ;
+    /// les paramètres, eux, sont encodés en HTML.
+    /// </summary>
+    public static MarkupString Html(this IStringLocalizer localizer, string key, object? args = null)
+    {
+        if (args is null)
+        {
+            return new MarkupString(localizer[key].Value);
+        }
+
+        var encoded = new Dictionary<string, object?>();
+        foreach (var property in args.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            var value = property.GetValue(args);
+            encoded[property.Name] = value is string text ? HtmlEncoder.Default.Encode(text) : value;
+        }
+        return new MarkupString(localizer[key, encoded].Value);
     }
 
     /// <summary>

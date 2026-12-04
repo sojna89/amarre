@@ -7,7 +7,7 @@
 @inject IToastService ToastService
 @inject IJsInterop JsInterop
 
-<h3 class="mb-3">Sauvegarde</h3>
+<h3 class="mb-3">@L["backup.title"]</h3>
 
 @if (!string.IsNullOrWhiteSpace(_alertMessage))
 {
@@ -19,16 +19,15 @@
         <div class="card mb-4">
             <div class="card-header">
                 <h5 class="mb-0">
-                    <span class="oi oi-data-transfer-download me-2"></span>Télécharger une sauvegarde
+                    <span class="oi oi-data-transfer-download me-2"></span>@L["backup.download.title"]
                 </h5>
             </div>
             <div class="card-body">
                 <p class="text-muted">
-                    Exporte vos appareils (alias, tags, notes, groupe) et vos groupes d'appareils
-                    dans un fichier JSON.
+                    @L["backup.download.description"]
                 </p>
                 <button class="btn btn-primary" @onclick="DownloadBackup" disabled="@_isProcessing">
-                    <span class="oi oi-data-transfer-download me-1"></span> Télécharger (JSON)
+                    <span class="oi oi-data-transfer-download me-1"></span> @L["backup.download.button"]
                 </button>
             </div>
         </div>
@@ -36,13 +35,12 @@
         <div class="card mb-4">
             <div class="card-header">
                 <h5 class="mb-0">
-                    <span class="oi oi-data-transfer-upload me-2"></span>Restaurer une sauvegarde
+                    <span class="oi oi-data-transfer-upload me-2"></span>@L["backup.restore.title"]
                 </h5>
             </div>
             <div class="card-body">
                 <p class="text-muted">
-                    Réapplique les alias, tags, notes et groupes d'un fichier de sauvegarde
-                    aux appareils qui existent toujours.
+                    @L["backup.restore.description"]
                 </p>
                 <div class="mb-3">
                     <InputFile OnChange="OnFileSelected" class="form-control" accept=".json" />
@@ -50,10 +48,10 @@
                 @if (_backup is not null)
                 {
                     <p class="text-muted small">
-                        @_fileName : @_backup.Devices.Count appareil(s), sauvegarde du @_backup.CreatedAt.LocalDateTime.ToString("g")
+                        @L["backup.restore.fileInfo", new { file = _fileName, count = _backup.Devices.Count, date = _backup.CreatedAt.LocalDateTime.ToString("g") }]
                     </p>
                     <button class="btn btn-warning" @onclick="Restore" disabled="@_isProcessing">
-                        <span class="oi oi-loop-circular me-1"></span> Restaurer
+                        <span class="oi oi-loop-circular me-1"></span> @L["backup.restore.button"]
                     </button>
                 }
             </div>
@@ -81,11 +79,11 @@
                 DataService.GetDeviceGroups(UserName));
 
             await JsInterop.DownloadTextFile($"remotely-sauvegarde-{DateTimeOffset.Now:yyyyMMdd-HHmmss}.json", json);
-            ToastService.ShowToast("Sauvegarde téléchargée.");
+            ToastService.ShowToast(L["backup.downloaded"]);
         }
         catch (Exception ex)
         {
-            _alertMessage = $"Erreur pendant la sauvegarde : {ex.Message}";
+            _alertMessage = L["backup.downloadError", new { error = ex.Message }];
         }
         finally
         {
@@ -107,11 +105,11 @@
 
             if (backup is null)
             {
-                _alertMessage = "Ce fichier n'est pas une sauvegarde valide.";
+                _alertMessage = L["backup.invalidFile"];
             }
             else if (!string.Equals(backup.UserName, UserName, StringComparison.OrdinalIgnoreCase))
             {
-                _alertMessage = "Cette sauvegarde appartient à un autre compte.";
+                _alertMessage = L["backup.otherAccount"];
             }
             else
             {
@@ -120,7 +118,7 @@
         }
         catch (Exception ex)
         {
-            _alertMessage = $"Impossible de lire le fichier : {ex.Message}";
+            _alertMessage = L["backup.readError", new { error = ex.Message }];
         }
     }
 
@@ -143,12 +141,12 @@
                 DataService.GetDeviceGroups(UserName));
 
             _backup = null;
-            _alertMessage = $"Sauvegarde restaurée : {count} appareil(s) mis à jour.";
-            ToastService.ShowToast("Sauvegarde restaurée.");
+            _alertMessage = L["backup.restored", new { count }];
+            ToastService.ShowToast(L["backup.restoredToast"]);
         }
         catch (Exception ex)
         {
-            _alertMessage = $"Erreur pendant la restauration : {ex.Message}";
+            _alertMessage = L["backup.restoreError", new { error = ex.Message }];
         }
         finally
         {

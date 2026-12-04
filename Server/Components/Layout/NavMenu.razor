@@ -16,7 +16,7 @@
                 <span>Amarre</span>
             }
         </div>
-        <div class="logo-subtitle">Portail d'assistance</div>
+        <div class="logo-subtitle">@L["nav.subtitle"]</div>
     </a>
     <button class="navbar-toggler" @onclick="ToggleNavMenu">
         <span class="navbar-toggler-icon"></span>
@@ -28,20 +28,20 @@
 
         <li class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="oi oi-home" aria-hidden="true"></span> Accueil
+                <span class="oi oi-home" aria-hidden="true"></span> @L["nav.home"]
             </NavLink>
         </li>
 
 
         <li class="nav-item px-3">
             <NavLink class="nav-link" href="downloads">
-                <span class="oi oi-cloud-download" aria-hidden="true"></span> Téléchargements
+                <span class="oi oi-cloud-download" aria-hidden="true"></span> @L["nav.downloads"]
             </NavLink>
         </li>
 
         <li class="nav-item px-3">
             <NavLink class="nav-link" href="/Viewer" target="_blank">
-                <span class="oi oi-monitor" aria-hidden="true"></span> Contrôle à distance
+                <span class="oi oi-monitor" aria-hidden="true"></span> @L["nav.remoteControl"]
             </NavLink>
 
         </li>
@@ -50,27 +50,27 @@
             <Authorized>
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="deploy">
-                        <span class="oi oi-data-transfer-upload" aria-hidden="true"></span> Déploiement
+                        <span class="oi oi-data-transfer-upload" aria-hidden="true"></span> @L["nav.deploy"]
                     </NavLink>
                 </li>
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="scripts">
-                        <span class="oi oi-script" aria-hidden="true"></span> Scripts
+                        <span class="oi oi-script" aria-hidden="true"></span> @L["nav.scripts"]
                     </NavLink>
                 </li>
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="device-details">
-                        <span class="oi oi-info" aria-hidden="true"></span> Détails de l'appareil
+                        <span class="oi oi-info" aria-hidden="true"></span> @L["nav.deviceDetails"]
                     </NavLink>
                 </li>
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="user-options">
-                        <span class="oi oi-pencil" aria-hidden="true"></span> Options utilisateur
+                        <span class="oi oi-pencil" aria-hidden="true"></span> @L["nav.userOptions"]
                     </NavLink>
                 </li>
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="backup">
-                        <span class="oi oi-hard-drive" aria-hidden="true"></span> Sauvegarde
+                        <span class="oi oi-hard-drive" aria-hidden="true"></span> @L["nav.backup"]
                     </NavLink>
                 </li>
 
@@ -81,22 +81,22 @@
         @if (_user?.IsAdministrator == true)
         {
             <li class="nav-item px-3 pt-3 small text-muted">
-                Administration
+                @L["nav.administration"]
             </li>
 
             <li class="nav-item px-3">
                 <NavLink class="nav-link" href="manage-organization">
-                    <span class="oi oi-briefcase" aria-hidden="true"></span> Organisation
+                    <span class="oi oi-briefcase" aria-hidden="true"></span> @L["nav.organization"]
                 </NavLink>
             </li>
             <li class="nav-item px-3">
                 <NavLink class="nav-link" href="branding">
-                    <span class="oi oi-brush" aria-hidden="true"></span> Personnalisation
+                    <span class="oi oi-brush" aria-hidden="true"></span> @L["nav.branding"]
                 </NavLink>
             </li>
             <li class="nav-item px-3">
                 <NavLink class="nav-link" href="api-keys">
-                    <span class="oi oi-key" aria-hidden="true"></span> Clés API
+                    <span class="oi oi-key" aria-hidden="true"></span> @L["nav.apiKeys"]
                 </NavLink>
             </li>
 
@@ -104,12 +104,12 @@
             {
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="server-logs">
-                        <span class="oi oi-document" aria-hidden="true"></span> Journaux serveur
+                        <span class="oi oi-document" aria-hidden="true"></span> @L["nav.serverLogs"]
                     </NavLink>
                 </li>
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="server-config">
-                        <span class="oi oi-wrench" aria-hidden="true"></span> Config. serveur
+                        <span class="oi oi-wrench" aria-hidden="true"></span> @L["nav.serverConfig"]
                     </NavLink>
                 </li>
             }
@@ -119,7 +119,7 @@
             <Authorized>
                 <li class="px-3 mt-3">
                     <a class="btn btn-link text-light" href="Account/Manage">
-                        Compte
+                        @L["nav.account"]
                     </a>
                 </li>
                 <li class="px-3">
@@ -127,26 +127,26 @@
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@_currentUrl" />
                         <button type="submit" class="btn btn-link text-light">
-                            Déconnexion
+                            @L["nav.logout"]
                         </button>
                     </form>
                 </li>
             </Authorized>
             <NotAuthorized>
                 <li class="px-3 mt-3">
-                    <a class="btn btn-link text-light" href="Account/Login">Connexion</a>
+                    <a class="btn btn-link text-light" href="Account/Login">@L["home.login"]</a>
                 </li>
                 @if (_isRegistrationEnabled)
                 {
                     <li class="px-3">
-                        <a class="btn btn-link text-light" href="Account/Register">Inscription</a>
+                        <a class="btn btn-link text-light" href="Account/Register">@L["home.register"]</a>
                     </li>
                 }
             </NotAuthorized>
         </AuthorizeView>
 
         <li class="px-3 mt-3">
-            <a class="btn btn-link text-light" href="/about">À propos</a>
+            <a class="btn btn-link text-light" href="/about">@L["nav.about"]</a>
         </li>
     </ul>
 </div>
