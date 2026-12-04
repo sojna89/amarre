@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "name": "Français"
+  },
+
+  "common.copy": "Copier",
+  "common.clipboardWriteFailed": "Impossible d'écrire dans le presse-papiers",
+
+  "deploy.permanentAgents.title": "Agents permanents",
+  "deploy.permanentAgents.description": "À copier-coller sur un poste pour y installer l'agent.",
+  "deploy.enrollmentSecret.label": "Secret d'enrôlement de l'organisation",
+  "deploy.enrollmentSecret.rotate": "Changer",
+  "deploy.enrollmentSecret.rotateTitle": "Changer le secret",
+  "deploy.enrollmentSecret.help": "Déjà inclus dans les commandes ci-dessous. S'il est exigé (Configuration du serveur), un poste inconnu ne s'enrôle qu'avec ce secret. Le changer oblige à recouper les installeurs et déploiements GPO ; les postes déjà enrôlés ne sont pas touchés.",
+  "deploy.platform.windows": "Windows 10/11 (32 et 64 bits)",
+  "deploy.platform.windowsX64": "Windows 10/11 (64 bits)",
+  "deploy.platform.windowsX86": "Windows 10/11 (32 bits)",
+  "deploy.platform.ubuntu": "Ubuntu (64 bits)",
+  "deploy.platform.manjaro": "Manjaro (64 bits)",
+  "deploy.platform.linuxArm64": "Linux ARM64 (Raspberry Pi…)",
+  "deploy.instantSupport.title": "Assistance ponctuelle",
+  "deploy.instantSupport.description": "Vous pouvez déposer votre propre version du client d'assistance (« Remotely_Desktop.exe ») et envoyer le lien de téléchargement à l'utilisateur qui a besoin d'aide. Par exemple, un EXE signé avec un certificat de signature de code évite (en principe) l'avertissement SmartScreen.",
+  "deploy.instantSupport.manualUpdate": "Ces fichiers se remettent à jour à la main à chaque nouvelle image Docker.",
+  "deploy.customFile.none": "Aucun fichier personnalisé déposé pour l'instant.",
+  "deploy.customFile.uploadedOn": "Déposé le : {date} UTC",
+  "deploy.customFile.upload": "Déposer un fichier",
+  "deploy.customFile.adminOnly": "Bouton réservé aux administrateurs du serveur.",
+  "deploy.customFile.uploading": "Envoi du fichier",
+  "deploy.toast.scriptCopied": "Script copié dans le presse-papiers",
+  "deploy.toast.linkCopied": "Lien copié dans le presse-papiers",
+  "deploy.toast.secretRotated": "Secret d'enrôlement changé. Recoupez vos installeurs et déploiements.",
+  "deploy.toast.destinationNotFound": "Dossier de destination introuvable",
+  "deploy.toast.fileUploaded": "Fichier personnalisé déposé",
+  "deploy.toast.uploadFailed": "Échec du dépôt du fichier personnalisé"
+}

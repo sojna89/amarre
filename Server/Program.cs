@@ -19,6 +19,7 @@ using Remotely.Server.Hubs;
 using Remotely.Server.Models;
 using Remotely.Server.Options;
 using Remotely.Server.Services;
+using Remotely.Server.Services.Localization;
 using Remotely.Server.Services.Stores;
 using Remotely.Shared.Entities;
 using Remotely.Shared.Services;
@@ -289,12 +290,22 @@ services.AddSingleton<IAgentHubSessionCache, AgentHubSessionCache>();
 services.AddHostedService<RemoteControlSessionCleaner>();
 services.AddHostedService<RemoteControlSessionReconnector>();
 
+// Traductions : locales/*.json (ICU MessageFormat), français par défaut et en dernier recours.
+services.AddAmarreLocalization(builder.Environment);
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// Charge les traductions dès le démarrage : un fichier invalide est signalé dans les journaux tout de suite.
+_ = app.Services.GetRequiredService<Remotely.Shared.Localization.LocaleCatalog>();
+
 app.UseForwardedHeaders();
+
+// Culture de la langue active (dates, nombres) pour les pages, l'API et les circuits Blazor,
+// seulement si ApplicationOptions:ApplyLanguageCulture est activé (désactivé par défaut).
+app.UseAmarreCulture();
 
 if (settings.UseHttpLogging)
 {

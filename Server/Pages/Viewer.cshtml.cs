@@ -3,11 +3,17 @@ using Remotely.Server.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Remotely.Server.Services;
+using Remotely.Server.Services.Localization;
+using Remotely.Shared.Localization;
+using System.Text.Json;
 
 namespace Remotely.Server.Pages;
 
 [ServiceFilter(typeof(ViewerAuthorizationFilter))]
-public class ViewerModel(IDataService _dataService) : PageModel
+public class ViewerModel(
+    IDataService _dataService,
+    LocaleCatalog _locales,
+    ILanguageProvider _languageProvider) : PageModel
 {
     public string FaviconUrl { get; } = "favicon.ico";
     public string LogoUrl { get; set; } = string.Empty;
@@ -15,6 +21,16 @@ public class ViewerModel(IDataService _dataService) : PageModel
     public string PageTitle { get; } = "Amarre - Contrôle à distance";
     public string ThemeUrl { get; private set; } = string.Empty;
     public string UserDisplayName { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Traductions du viewer (clés « viewer. ») pour src/I18n.ts. Sérialisées avec l'encodeur par défaut,
+    /// qui échappe « &lt; » et « &gt; » : sans risque dans une balise script.
+    /// </summary>
+    public string I18nJson => JsonSerializer.Serialize(new
+    {
+        lang = _languageProvider.CurrentLanguage,
+        messages = _locales.GetMessages(_languageProvider.CurrentLanguage, "viewer.")
+    });
 
     public async Task OnGet()
     {

@@ -48,4 +48,9 @@
     <ProjectReference Include="..\Shared\Shared.csproj" />
   </ItemGroup>
 
+  <!-- Traductions (locales/*.json à la racine du dépôt), servies depuis le dossier de l'application. -->
+  <ItemGroup>
+    <Content Include="..\locales\*.json" Link="locales\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
