@@ -142,6 +142,19 @@ public partial class LocaleFilesTests
     }
 
     [TestMethod]
+    public void KeysUsedInDesktop_StartWithDesktopPrefix()
+    {
+        // Seules les clés « desktop.* » sont embarquées et envoyées au client desktop.
+        var used = FindKeysUsedInCode().Where(u => u.Value.StartsWith("Desktop.", StringComparison.Ordinal)).ToList();
+        Assert.IsTrue(used.Any(u => u.Key == "desktop.main.viewers"), "Recherche des clés du client desktop à revoir.");
+        var wrong = used
+            .Where(u => !u.Key.StartsWith(DesktopTranslations.KeyPrefix, StringComparison.Ordinal))
+            .Select(u => $"{u.Key} (utilisée dans {u.Value})")
+            .ToList();
+        Assert.IsEmpty(wrong, "Clés du client desktop sans le préfixe « desktop. » :" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+    }
+
+    [TestMethod]
     [DataRow(typeof(Device))]
     public void DisplayedModelProperties_HaveKeys(Type model)
     {
@@ -237,6 +250,10 @@ public partial class LocaleFilesTests
     [GeneratedRegex("""\bt\(\s*["']([^"']+)["']""")]
     private static partial Regex TypeScriptKeyRegex();
 
+    // Client desktop : DesktopText.Get("clé") (C#) et {l:T clé} (vues Avalonia).
+    [GeneratedRegex("""(?:\bDesktopText\.(?:Get|Observe)\(\s*"([^"]+)"|\{l:T\s+([^}\s]+)\s*\})""")]
+    private static partial Regex DesktopKeyRegex();
+
     private static Dictionary<string, string> FindKeysUsedInCode()
     {
         var used = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -245,6 +262,10 @@ public partial class LocaleFilesTests
             ("Server", ["*.razor", "*.cs", "*.cshtml"], CSharpKeyRegex()),
             ("Shared", ["*.cs"], CSharpKeyRegex()),
             (Path.Combine("Server", "wwwroot", "src"), ["*.ts"], TypeScriptKeyRegex()),
+            ("Desktop.Shared", ["*.cs"], DesktopKeyRegex()),
+            ("Desktop.UI", ["*.cs", "*.axaml"], DesktopKeyRegex()),
+            ("Desktop.Win", ["*.cs"], DesktopKeyRegex()),
+            ("Desktop.Linux", ["*.cs"], DesktopKeyRegex()),
         };
 
         foreach (var (dir, patterns, regex) in sources)
@@ -268,13 +289,15 @@ public partial class LocaleFilesTests
                             continue;
                         }
                         var matches = regex.Matches(line).AsEnumerable();
-                        if (regex != TypeScriptKeyRegex())
+                        if (regex == CSharpKeyRegex())
                         {
                             matches = matches.Concat(AttributeKeyRegex().Matches(line));
                         }
                         foreach (var match in matches)
                         {
-                            used.TryAdd(match.Groups[1].Value, relative);
+                            // DesktopKeyRegex : la clé est dans le groupe 1 (C#) ou 2 (vue).
+                            var key = match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
+                            used.TryAdd(key, relative);
                         }
                     }
                 }

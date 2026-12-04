@@ -11,6 +11,8 @@ using Remotely.Shared.Primitives;
 using System.Diagnostics;
 using Remotely.Desktop.Native.Windows;
 
+using Remotely.Desktop.Shared.Localization;
+
 namespace Remotely.Desktop.Shared.Services;
 
 public interface IDesktopHubConnection
@@ -267,7 +269,7 @@ public class DesktopHubConnection : IDesktopHubConnection, IDesktopHubClient
                 // on a Windows Server OS.
                 return PromptForAccessResult.Accepted;
             }
-            await SendMessageToViewer(accessRequest.ViewerConnectionId, "Asking user for permission");
+            await SendMessageToViewer(accessRequest.ViewerConnectionId, DesktopText.Get("desktop.viewerStatus.askingPermission"));
             return await _remoteControlAccessService.PromptForAccess(
                 accessRequest.RequesterDisplayName,
                 accessRequest.OrganizationName);

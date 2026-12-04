@@ -7,6 +7,7 @@ using Remotely.Desktop.Shared.Reactive;
 using Microsoft.Extensions.DependencyInjection;
 using Remotely.Shared.Models;
 using Remotely.Desktop.Shared.Services;
+using Avalonia.Data.Converters;
 
 namespace Remotely.Desktop.UI.ViewModels;
 
@@ -48,7 +49,12 @@ public class ChatWindowViewModel : BrandedViewModelBase, IChatWindowViewModel
 
     public ObservableCollection<ChatMessage> ChatMessages { get; } = new ObservableCollection<ChatMessage>();
 
-    public string ChatSessionHeader => $"Session de chat avec {OrganizationName}";
+    /// <summary>
+    /// Message écrit ici (affiché « Vous », en couleur) : repéré par son type, le nom traduit pouvant varier.
+    /// </summary>
+    public static IValueConverter IsOwnMessage { get; } = new FuncValueConverter<object?, bool>(message => message is OwnChatMessage);
+
+    public string ChatSessionHeader => DesktopText.Get("desktop.chat.header", new { organization = OrganizationName });
 
     public ICommand CloseCommand { get; }
 
@@ -62,7 +68,7 @@ public class ChatWindowViewModel : BrandedViewModelBase, IChatWindowViewModel
 
     public string OrganizationName
     {
-        get => Get<string>() ?? "votre prestataire informatique";
+        get => Get<string>() ?? DesktopText.Get("desktop.common.defaultOrganization");
         set
         {
             Set(value);
@@ -72,7 +78,7 @@ public class ChatWindowViewModel : BrandedViewModelBase, IChatWindowViewModel
 
     public string SenderName
     {
-        get => Get<string>() ?? "un technicien";
+        get => Get<string>() ?? DesktopText.Get("desktop.common.defaultRequester");
         set => Set(value);
     }
 
@@ -86,11 +92,11 @@ public class ChatWindowViewModel : BrandedViewModelBase, IChatWindowViewModel
 
         try
         {
-            var chatMessage = new ChatMessage(string.Empty, InputText);
+            var chatMessage = new OwnChatMessage(string.Empty, InputText);
             InputText = string.Empty;
             await _streamWriter.WriteLineAsync(JsonSerializer.Serialize(chatMessage));
             await _streamWriter.FlushAsync();
-            chatMessage.SenderName = "Vous";
+            chatMessage.SenderName = DesktopText.Get("desktop.chat.you");
             ChatMessages.Add(chatMessage);
         }
         catch (Exception ex)
@@ -112,3 +118,8 @@ public class ChatWindowViewModel : BrandedViewModelBase, IChatWindowViewModel
         }
     }
 }
+
+/// <summary>
+/// Message envoyé depuis ce poste (voir <see cref="ChatWindowViewModel.IsOwnMessage"/>).
+/// </summary>
+public sealed class OwnChatMessage(string senderName, string message) : ChatMessage(senderName, message);

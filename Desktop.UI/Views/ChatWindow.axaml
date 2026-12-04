@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Remotely.Desktop.UI.Localization"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:Remotely.Desktop.UI.ViewModels"
@@ -18,7 +19,7 @@
 		ShowActivated="True"
 		x:DataType="vm:IChatWindowViewModel"
 		x:Name="ChatWindowRef"
-        Title="Session de chat" Height="450" Width="450">
+        Title="{l:T desktop.chat.title}" Height="450" Width="450">
 
 	<Design.DataContext>
 		<fakes:FakeChatWindowViewModel />
@@ -52,9 +53,9 @@
 							<DataTemplate DataType="{x:Type Models:ChatMessage}">
 								<!-- TODO: Replace with Run when implemented. -->
 								<DockPanel Margin="5">
-									<TextBlock Text="{Binding SenderName}" FontWeight="Bold" TextWrapping="Wrap" FontSize="14">
+									<TextBlock Text="{Binding SenderName}" Classes.own="{Binding Converter={x:Static vm:ChatWindowViewModel.IsOwnMessage}}" FontWeight="Bold" TextWrapping="Wrap" FontSize="14">
 										<TextBlock.Styles>
-											<Style Selector="TextBlock[Text=Vous]">
+											<Style Selector="TextBlock.own">
 												<Style.Setters>
 													<Setter Property="Foreground" Value="SteelBlue"></Setter>
 												</Style.Setters>

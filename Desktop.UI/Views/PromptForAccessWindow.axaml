@@ -1,5 +1,6 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Remotely.Desktop.UI.Localization"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:Remotely.Desktop.UI.ViewModels"
@@ -10,7 +11,7 @@
 		x:Name="PromptForAccessWindowRef"
         BorderBrush="DimGray"
         BorderThickness="1"
-        Title="Demande de contrôle à distance"
+        Title="{l:T desktop.prompt.title}"
         MinHeight="200"
         MinWidth="250"
         Height="275" 
@@ -31,9 +32,7 @@
     </Grid.RowDefinitions>
 
     <StackPanel Grid.Row="0">
-      <TextBlock Classes="SectionHeader"  FontWeight="Bold" FontSize="18" Foreground="DimGray" Margin="10" TextWrapping="Wrap">
-        Une session de contrôle à distance a été demandée.
-      </TextBlock>
+      <TextBlock Classes="SectionHeader"  FontWeight="Bold" FontSize="18" Foreground="DimGray" Margin="10" TextWrapping="Wrap" Text="{l:T desktop.prompt.header}" />
 
       <TextBlock FontSize="16"
                  Margin="10"
@@ -43,11 +42,11 @@
     </StackPanel>
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-      <Button Width="60" Height="40" Content="Oui" Margin="10"
+      <Button Width="60" Height="40" Content="{l:T desktop.common.yes}" Margin="10"
               Classes="NormalButton"
               Command="{Binding SetResultYes}"
               CommandParameter="{Binding #PromptForAccessWindowRef}"></Button>
-      <Button Width="60" Height="40" Content="Non" Margin="10"
+      <Button Width="60" Height="40" Content="{l:T desktop.common.no}" Margin="10"
               Classes="NormalButton"
               Command="{Binding SetResultNo}"
               CommandParameter="{Binding #PromptForAccessWindowRef}"></Button>

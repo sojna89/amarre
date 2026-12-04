@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Remotely.Desktop.Shared.Localization;
 using Remotely.Shared.Entities;
 using Remotely.Shared.Primitives;
 using Remotely.Shared.Services;
@@ -53,7 +54,7 @@ public class BrandingProvider : IBrandingProvider
             _logger.LogWarning(result.Exception, "Failed to extract embedded service data.");
             _brandingInfo = new()
             {
-                Product = "Assistance à distance"
+                Product = DesktopText.Get("desktop.common.defaultProduct")
             };
         }
 

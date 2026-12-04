@@ -28,7 +28,7 @@ public class SessionIndicatorWindowViewModel : BrandedViewModelBase, ISessionInd
 
     public async Task PromptForExit()
     {
-        var result = await _dialogProvider.Show("Arrêter la prise en main ?", "Arrêter la session", MessageBoxType.YesNo);
+        var result = await _dialogProvider.Show(DesktopText.Get("desktop.sessionIndicator.stopConfirm"), DesktopText.Get("desktop.sessionIndicator.stopTitle"), MessageBoxType.YesNo);
         if (result == MessageBoxResult.Yes)
         {
             await _shutdownService.Shutdown();

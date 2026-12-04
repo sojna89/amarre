@@ -30,7 +30,7 @@ public class ChatUiService : IChatUiService
         {
             if (chatMessage.Disconnected)
             {
-                await _dialogProvider.Show("Votre interlocuteur a quitté le chat.", "Interlocuteur déconnecté", MessageBoxType.OK);
+                await _dialogProvider.Show(DesktopText.Get("desktop.chat.partnerLeft"), DesktopText.Get("desktop.chat.partnerLeftTitle"), MessageBoxType.OK);
                 Environment.Exit(0);
                 return;
             }
