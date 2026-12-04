@@ -36,6 +36,8 @@ public class SettingsModel
     public string SmtpLocalDomain { get; set; } = string.Empty;
     public string SmtpPassword { get; set; } = string.Empty;
     public int SmtpPort { get; set; } = 587;
+    // Langue de l'interface (code d'un fichier de locales/ : « fr », « en », « pt-BR »…), pour tout le serveur.
+    public string Language { get; set; } = Remotely.Shared.Localization.LocaleCatalog.ReferenceLanguage;
     public string SmtpUserName { get; set; } = string.Empty;
     public Theme Theme { get; set; } = Theme.Dark;
     public List<string> TrustedCorsOrigins { get; set; } = [];

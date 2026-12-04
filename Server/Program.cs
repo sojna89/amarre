@@ -301,6 +301,8 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+app.Services.GetRequiredService<ILanguageSettings>().SetLanguage(settings.Language);
+
 // Charge les traductions dès le démarrage : un fichier invalide est signalé dans les journaux tout de suite.
 _ = app.Services.GetRequiredService<Remotely.Shared.Localization.LocaleCatalog>();
 

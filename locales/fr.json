@@ -948,5 +948,7 @@
   "colorPicker.sample": "Aperçu de la couleur :",
   "colorPicker.red": "Rouge",
   "colorPicker.green": "Vert",
-  "colorPicker.blue": "Bleu"
+  "colorPicker.blue": "Bleu",
+  "serverConfig.settings.language": "Langue",
+  "serverConfig.settings.languageHelp": "Langue de toutes les pages, des e-mails, du viewer et des clients desktop. Les pages déjà ouvertes changent de langue une fois rechargées."
 }

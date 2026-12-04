@@ -2,9 +2,10 @@
 @inject IDataService DataService
 @inject IDataService DataService
 @inject IThemeProvider ThemeProvider
+@inject ILanguageProvider LanguageProvider
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="@LanguageProvider.CurrentLanguage">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=550, user-scalable=no" />

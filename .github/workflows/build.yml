@@ -48,6 +48,10 @@ jobs:
           grep -E 'Exception|error|fail' /tmp/srv.log | head -5 | while read -r l; do echo "::error::$l"; done
           exit 1
 
+      # Avertissement seulement : une clé non traduite s'affiche en français.
+      - name: Traductions incomplètes
+        run: python3 Utilities/check-locales.py
+
       - name: Viewer TypeScript à jour
         run: |
           npx -y -p typescript@7.0.2 tsc -p Server/wwwroot/src/tsconfig.json
