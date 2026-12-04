@@ -46,7 +46,9 @@ public static class LocalizationSetup
                 useLanguageCulture: appOptions.ApplyLanguageCulture);
         });
 
-        services.AddSingleton<ILanguageProvider, DefaultLanguageProvider>();
+        services.AddSingleton<ServerLanguageProvider>();
+        services.AddSingleton<ILanguageProvider>(sp => sp.GetRequiredService<ServerLanguageProvider>());
+        services.AddSingleton<ILanguageSettings>(sp => sp.GetRequiredService<ServerLanguageProvider>());
         services.AddSingleton<IStringLocalizer, AmarreStringLocalizer>();
         services.AddSingleton<IStringLocalizerFactory, AmarreStringLocalizerFactory>();
         services.AddTransient(typeof(IStringLocalizer<>), typeof(StringLocalizer<>));

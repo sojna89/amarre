@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Localization;
+using Remotely.Server.Services.Localization;
 using Remotely.Shared.Models;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Identity;
@@ -239,18 +240,21 @@ public class DataService : IDataService
     private readonly IHostEnvironment _hostEnvironment;
     private readonly ILogger<DataService> _logger;
     private readonly IStringLocalizer _localizer;
+    private readonly ILanguageSettings _languageSettings;
     private readonly SemaphoreSlim _settingsLock = new(1, 1);
 
     public DataService(
         IHostEnvironment hostEnvironment,
         IAppDbFactory appDbFactory,
         ILogger<DataService> logger,
-        IStringLocalizer localizer)
+        IStringLocalizer localizer,
+        ILanguageSettings languageSettings)
     {
         _hostEnvironment = hostEnvironment;
         _appDbFactory = appDbFactory;
         _logger = logger;
         _localizer = localizer;
+        _languageSettings = languageSettings;
     }
 
     public async Task AddAlert(string deviceId, string organizationId, string alertMessage, string? details = null)
@@ -2178,6 +2182,7 @@ public class DataService : IDataService
             }
             record.Value = JsonSerializer.Serialize(settings);
             await dbContext.SaveChangesAsync();
+            _languageSettings.SetLanguage(settings.Language);
         }
         catch (Exception ex)
         {

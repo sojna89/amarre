@@ -18,6 +18,7 @@ public class ViewerModel(
     IStringLocalizer _localizer) : PageModel
 {
     public string FaviconUrl { get; } = "favicon.ico";
+    public string Language => _languageProvider.CurrentLanguage;
     public string LogoUrl { get; set; } = string.Empty;
     public string PageDescription => _localizer["viewer.page.description"];
     public string PageTitle => _localizer["viewer.page.title"];

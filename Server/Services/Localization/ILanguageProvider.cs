@@ -13,14 +13,37 @@ public interface ILanguageProvider
 }
 
 /// <summary>
-/// Pour l'instant toujours le français. Le choix dans « Configuration du serveur » viendra avec
-/// l'ajout des autres langues.
+/// Change la langue du serveur (enregistrement de « Configuration du serveur »).
 /// </summary>
-public class DefaultLanguageProvider : ILanguageProvider
+public interface ILanguageSettings
 {
-    private static readonly CultureInfo _culture = LocaleCatalog.GetCulture(LocaleCatalog.ReferenceLanguage);
+    void SetLanguage(string? language);
+}
 
-    public string CurrentLanguage => LocaleCatalog.ReferenceLanguage;
+/// <summary>
+/// Langue choisie dans « Configuration du serveur » (<see cref="Models.SettingsModel.Language"/>), gardée en mémoire :
+/// lue au démarrage, mise à jour à chaque enregistrement des réglages. Français tant qu'aucune n'est choisie.
+/// </summary>
+public class ServerLanguageProvider : ILanguageProvider, ILanguageSettings
+{
+    private volatile Selection _current = new(LocaleCatalog.ReferenceLanguage);
 
-    public CultureInfo CurrentCulture => _culture;
+    public string CurrentLanguage => _current.Language;
+
+    public CultureInfo CurrentCulture => _current.Culture;
+
+    public void SetLanguage(string? language)
+    {
+        var code = string.IsNullOrWhiteSpace(language) ? LocaleCatalog.ReferenceLanguage : language.Trim();
+        if (!string.Equals(code, _current.Language, StringComparison.Ordinal))
+        {
+            _current = new Selection(code);
+        }
+    }
+
+    private sealed class Selection(string language)
+    {
+        public string Language { get; } = language;
+        public CultureInfo Culture { get; } = LocaleCatalog.GetCulture(language);
+    }
 }

@@ -4,6 +4,9 @@ Un fichier JSON par langue : `fr.json`, `en.json`, `pt-BR.json`…
 **`fr.json` est la référence** : toute clé existe d'abord en français, et c'est le dernier recours
 (`pt-BR` → `pt` → `fr` → clé affichée telle quelle).
 
+La langue est commune à tout le serveur : **Configuration du serveur › Langue** (liste des fichiers présents, nom tiré
+de `_meta.name`). Pour traduire ou ajouter une langue : [`docs/TRANSLATING.md`](../docs/TRANSLATING.md).
+
 > [!WARNING]
 > **Limites à connaître avant d'écrire un message.** Chaque message est lu par deux bibliothèques :
 > MessageFormat (.NET) côté serveur et intl-messageformat dans le viewer. Elles n'acceptent pas tout à fait
@@ -101,6 +104,7 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
 - Aucun texte écrit en dur dans les vues du client desktop (`.axaml`) ni dans ses boîtes de dialogue.
 - Chaque propriété d'un modèle affichée par `L.DisplayName` a sa clé `model.*`, chaque valeur d'énumération affichée par `L.EnumValue` sa clé `enum.*`.
 - Une traduction n'a que des clés de `fr.json`, avec les mêmes paramètres.
+- Clés de `fr.json` absentes d'une traduction : simple avertissement dans la CI (`Utilities/check-locales.py`).
 - Aucune raison d'échec écrite en dur dans les hubs et `DataService` (`Result.Fail("…")`, `ShowMessage("…")`).
 - Chaque erreur d'Identity a sa clé `identity.*` ; chaque `account.error.*` commence par `account.status.errorPrefix` ;
   aucun formulaire n'utilise `<DataAnnotationsValidator />`.

@@ -1,6 +1,7 @@
 ﻿@page "/server-config"
 @attribute [Authorize(Policy = PolicyNames.ServerAdminRequired)]
 @inherits AuthComponentBase
+@inject Remotely.Shared.Localization.LocaleCatalog Locales
 
 
 <AlertBanner Message="@_alertMessage" />
@@ -280,6 +281,25 @@
             </div>
             <div class="form-group text-end">
                 <button id="sendTestEmailButton" type="button" class="btn btn-secondary" @onclick="SaveAndTestSmtpSettings">@L["serverConfig.settings.smtpTest"]</button>
+            </div>
+            <div class="form-group">
+                <label class="control-label">@L["serverConfig.settings.language"]</label>
+                <br />
+                <select class="form-control" @bind="Input.Language">
+                    @foreach (var locale in Locales.Locales.OrderBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase))
+                    {
+                        <option @key="locale.Code" value="@locale.Code">@locale.Name</option>
+                    }
+                    @if (!Locales.TryGetLocale(Input.Language, out _))
+                    {
+                        @* Langue enregistrée dont le fichier a disparu : affichée telle quelle plutôt que remplacée en silence. *@
+                        <option value="@Input.Language">@Input.Language</option>
+                    }
+                </select>
+                <small class="form-text text-muted d-block">
+                    @L["serverConfig.settings.languageHelp"]
+                </small>
+                <ValidationMessage For="() => Input.Language" />
             </div>
             <div class="form-group">
                 <label class="control-label">@L["serverConfig.settings.theme"]</label>

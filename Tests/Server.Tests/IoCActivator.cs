@@ -6,6 +6,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Remotely.Server.Data;
 using Remotely.Server.Services;
+using Remotely.Server.Services.Localization;
 using Remotely.Server.Tests.Localization;
 using Remotely.Shared.Entities;
 using System;
@@ -46,6 +47,9 @@ public class IoCActivator
         _builder.Services.AddTransient<IEmailSenderEx, EmailSenderEx>();
         // Textes des e-mails : vrais fichiers locales/*.json du dépôt.
         _builder.Services.AddSingleton<IStringLocalizer>(RepoLocalizer.French);
+        _builder.Services.AddSingleton<ServerLanguageProvider>();
+        _builder.Services.AddSingleton<ILanguageProvider>(sp => sp.GetRequiredService<ServerLanguageProvider>());
+        _builder.Services.AddSingleton<ILanguageSettings>(sp => sp.GetRequiredService<ServerLanguageProvider>());
 
         _webApp = _builder.Build();
     }
