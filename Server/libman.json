@@ -25,6 +25,15 @@
       ]
     },
     {
+      "provider": "jsdelivr",
+      "library": "intl-messageformat@12.2.1",
+      "destination": "wwwroot/lib/intl-messageformat/",
+      "files": [
+        "intl-messageformat.iife.js",
+        "LICENSE.md"
+      ]
+    },
+    {
       "library": "font-awesome@6.5.2",
       "destination": "wwwroot/lib/fontawesome/",
       "files": [

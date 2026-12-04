@@ -16,30 +16,28 @@
 }
 
 <h4 class="mt-4">
-    Agents permanents
+    @L["deploy.permanentAgents.title"]
 </h4>
 <p class="text-muted mb-3">
-    À copier-coller sur un poste pour y installer l'agent.
+    @L["deploy.permanentAgents.description"]
 </p>
 
 <div class="row">
     <div class="col-sm-12 mb-3">
         <div class="mb-1">
-            <strong>Secret d'enrôlement de l'organisation</strong>
+            <strong>@L["deploy.enrollmentSecret.label"]</strong>
         </div>
         <div class="input-group">
             <input type="text" class="form-control" readonly value="@_enrollmentSecret" />
-            <button class="btn btn-primary" type="button" @onclick="() => CopyScriptToClipboard(_enrollmentSecret)" title="Copier">
+            <button class="btn btn-primary" type="button" @onclick="() => CopyScriptToClipboard(_enrollmentSecret)" title="@L["common.copy"]">
                 <i class="oi oi-clipboard"></i>
             </button>
-            <button class="btn btn-outline-danger" type="button" @onclick="RotateEnrollmentSecret" title="Changer le secret">
-                Changer
+            <button class="btn btn-outline-danger" type="button" @onclick="RotateEnrollmentSecret" title="@L["deploy.enrollmentSecret.rotateTitle"]">
+                @L["deploy.enrollmentSecret.rotate"]
             </button>
         </div>
         <small class="form-text text-muted">
-            Déjà inclus dans les commandes ci-dessous. S'il est exigé (Configuration du serveur), un poste inconnu
-            ne s'enrôle qu'avec ce secret. Le changer oblige à recouper les installeurs et déploiements GPO ;
-            les postes déjà enrôlés ne sont pas touchés.
+            @L["deploy.enrollmentSecret.help"]
         </small>
     </div>
 </div>
@@ -48,7 +46,7 @@
 
     <div class="col-sm-12 mb-3">
         <div class="mb-1">
-            <strong>Windows 10/11 (32 et 64 bits)</strong>
+            <strong>@L["deploy.platform.windows"]</strong>
         </div>
 
         <div class="input-group">
@@ -61,7 +59,7 @@
 
     <div class="col-sm-12 mb-3">
         <div class="mb-1">
-            <strong>Ubuntu (64 bits)</strong>
+            <strong>@L["deploy.platform.ubuntu"]</strong>
         </div>
 
         <div class="input-group">
@@ -74,7 +72,7 @@
 
     <div class="col-sm-12 mb-3">
         <div class="mb-1">
-            <strong>Manjaro (64 bits)</strong>
+            <strong>@L["deploy.platform.manjaro"]</strong>
         </div>
 
         <div class="input-group">
@@ -87,7 +85,7 @@
 
     <div class="col-sm-12 mb-3">
         <div class="mb-1">
-            <strong>Linux ARM64 (Raspberry Pi…)</strong>
+            <strong>@L["deploy.platform.linuxArm64"]</strong>
         </div>
 
         <div class="input-group">
@@ -100,33 +98,31 @@
 </div>
 
 <h4 class="mt-4">
-    Assistance ponctuelle
+    @L["deploy.instantSupport.title"]
 </h4>
 <p class="text-muted">
-    Vous pouvez déposer votre propre version du client d'assistance (« Remotely_Desktop.exe »)
-    et envoyer le lien de téléchargement à l'utilisateur qui a besoin d'aide. Par exemple, un EXE
-    signé avec un certificat de signature de code évite (en principe) l'avertissement SmartScreen.
+    @L["deploy.instantSupport.description"]
 </p>
 <p class="mb-3 text-warning">
-    Ces fichiers se remettent à jour à la main à chaque nouvelle image Docker.
+    @L["deploy.instantSupport.manualUpdate"]
 </p>
 
 <div class="row">
     <div class="col-sm-12 mb-4">
         <div class="mb-1">
-            <strong>Windows 10/11 (64 bits)</strong>
+            <strong>@L["deploy.platform.windowsX64"]</strong>
         </div>
 
         @if (_winX64File?.Exists != true)
         {
             <div class="text-danger mb-2">
-                Aucun fichier personnalisé déposé pour l'instant.
+                @L["deploy.customFile.none"]
             </div>
         }
         else if (_winX64File?.PhysicalPath is not null)
         {
             <div class="text-muted mb-2">
-                Déposé le : @(_winX64CreatedDate) UTC
+                @L["deploy.customFile.uploadedOn", new { date = _winX64CreatedDate }]
             </div>
         }
 
@@ -136,13 +132,13 @@
                 <FileInputButton ClassNames="btn btn-primary"
                                  OnChanged="HandleWin64FileChanged">
                     <ButtonContent>
-                        <i class="oi oi-data-transfer-upload" title="Déposer un fichier"></i>
-                        <span class="ms-2">Déposer un fichier</span>
+                        <i class="oi oi-data-transfer-upload" title="@L["deploy.customFile.upload"]"></i>
+                        <span class="ms-2">@L["deploy.customFile.upload"]</span>
                     </ButtonContent>
                 </FileInputButton>
                 <div class="mt-1">
                     <span class="text-primary">
-                        Bouton réservé aux administrateurs du serveur.
+                        @L["deploy.customFile.adminOnly"]
                     </span>
                 </div>
             </div>
@@ -159,19 +155,19 @@
 
     <div class="col-sm-12 mb-4">
         <div class="mb-1">
-            <strong>Windows 10/11 (32 bits)</strong>
+            <strong>@L["deploy.platform.windowsX86"]</strong>
         </div>
 
         @if (_winX86File?.Exists != true)
         {
             <div class="text-danger mb-2">
-                Aucun fichier personnalisé déposé pour l'instant.
+                @L["deploy.customFile.none"]
             </div>
         }
         else if (_winX86File?.PhysicalPath is not null)
         {
             <div class="text-muted mb-2">
-                Déposé le : @(_winX86CreatedDate) UTC
+                @L["deploy.customFile.uploadedOn", new { date = _winX86CreatedDate }]
             </div>
         }
 
@@ -181,13 +177,13 @@
                 <FileInputButton ClassNames="btn btn-primary"
                                  OnChanged="HandleWin86FileChanged">
                     <ButtonContent>
-                        <i class="oi oi-data-transfer-upload" title="Déposer un fichier"></i>
-                        <span class="ms-2">Déposer un fichier</span>
+                        <i class="oi oi-data-transfer-upload" title="@L["deploy.customFile.upload"]"></i>
+                        <span class="ms-2">@L["deploy.customFile.upload"]</span>
                     </ButtonContent>
                 </FileInputButton>
                 <div class="mt-1">
                     <span class="text-primary">
-                        Bouton réservé aux administrateurs du serveur.
+                        @L["deploy.customFile.adminOnly"]
                     </span>
                 </div>
             </div>
@@ -252,7 +248,7 @@
             var result = await JsInterop.SetClipboardText(script);
             if (result)
             {
-                Toasts.ShowToast2("Script copié dans le presse-papiers", ToastType.Success);
+                Toasts.ShowToast2(L["deploy.toast.scriptCopied"], ToastType.Success);
                 return;
             }
         }
@@ -260,7 +256,7 @@
         {
             Logger.LogError(ex, "Error while copying script to clipboard.");
         }
-        Toasts.ShowToast2("Impossible d'écrire dans le presse-papiers", ToastType.Error);
+        Toasts.ShowToast2(L["common.clipboardWriteFailed"], ToastType.Error);
     }
 
     private async Task CopyUriToClipboard(string uri)
@@ -270,7 +266,7 @@
             var result = await JsInterop.SetClipboardText(uri);
             if (result)
             {
-                Toasts.ShowToast2("Lien copié dans le presse-papiers", ToastType.Success);
+                Toasts.ShowToast2(L["deploy.toast.linkCopied"], ToastType.Success);
                 return;
             }
         }
@@ -278,7 +274,7 @@
         {
             Logger.LogError(ex, "Error while copying URI to clipboard.");
         }
-        Toasts.ShowToast2("Impossible d'écrire dans le presse-papiers", ToastType.Error);
+        Toasts.ShowToast2(L["common.clipboardWriteFailed"], ToastType.Error);
     }
 
     private async Task RotateEnrollmentSecret()
@@ -291,7 +287,7 @@
         }
         _enrollmentSecret = result.Value;
         SetScriptContent();
-        Toasts.ShowToast("Secret d'enrôlement changé. Recoupez vos installeurs et déploiements.");
+        Toasts.ShowToast(L["deploy.toast.secretRotated"]);
     }
 
     private string GetLinuxScript(string platformId)
@@ -359,11 +355,11 @@
         {
             if (fileInfo?.PhysicalPath is null)
             {
-                Toasts.ShowToast2("Dossier de destination introuvable", ToastType.Error);
+                Toasts.ShowToast2(L["deploy.toast.destinationNotFound"], ToastType.Error);
                 return;
             }
 
-            _loadingMessage = "Envoi du fichier";
+            _loadingMessage = L["deploy.customFile.uploading"];
             _isLoading = true;
             await InvokeAsync(StateHasChanged);
 
@@ -371,13 +367,13 @@
             await using var rs = ev.File.OpenReadStream(500_000_000);
             await using var fs = File.Open(fileInfo.PhysicalPath, FileMode.Create);
             await rs.CopyToAsync(fs);
-            Toasts.ShowToast2("Fichier personnalisé déposé", ToastType.Success);
+            Toasts.ShowToast2(L["deploy.toast.fileUploaded"], ToastType.Success);
             SetFileInfos();
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error while uploading custom binary.");
-            Toasts.ShowToast2("Échec du dépôt du fichier personnalisé", ToastType.Error);
+            Toasts.ShowToast2(L["deploy.toast.uploadFailed"], ToastType.Error);
         }
         finally
         {
