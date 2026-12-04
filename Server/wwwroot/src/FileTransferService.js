@@ -1,3 +1,4 @@
+import { t } from "./I18n.js";
 import { FileTransferProgress, FileTransferInput, FileTransferNameSpan } from "./UI.js";
 import { ViewerApp } from "./App.js";
 import { ShowToast } from "./UI.js";
@@ -5,10 +6,10 @@ const PartialDownloads = {};
 export async function UploadFiles(fileList) {
     if (!FileTransferProgress.parentElement.hasAttribute("hidden")) {
         FileTransferInput.value = null;
-        ShowToast("Un transfert de fichier est déjà en cours.");
+        ShowToast(t("viewer.toast.transferInProgress"));
         return;
     }
-    ShowToast("Envoi du fichier démarré");
+    ShowToast(t("viewer.toast.uploadStarted"));
     FileTransferProgress.value = 0;
     FileTransferProgress.parentElement.removeAttribute("hidden");
     try {
@@ -17,17 +18,17 @@ export async function UploadFiles(fileList) {
             var buffer = await fileList[i].arrayBuffer();
             await ViewerApp.MessageSender.SendFile(new Uint8Array(buffer), fileList[i].name);
         }
-        ShowToast("Envoi du fichier terminé.");
+        ShowToast(t("viewer.toast.uploadDone"));
     }
     catch {
-        ShowToast("Échec de l'envoi du fichier.");
+        ShowToast(t("viewer.toast.uploadFailed"));
     }
     FileTransferInput.value = null;
     FileTransferProgress.parentElement.setAttribute("hidden", "hidden");
 }
 export async function ReceiveFile(file) {
     if (file.StartOfFile) {
-        ShowToast(`Téléchargement de ${file.FileName}`);
+        ShowToast(t("viewer.toast.downloading", { fileName: file.FileName }));
     }
     var partial = PartialDownloads[file.MessageId];
     if (!partial) {

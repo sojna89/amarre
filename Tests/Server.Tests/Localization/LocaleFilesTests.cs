@@ -158,6 +158,7 @@ public partial class LocaleFilesTests
     [TestMethod]
     [DataRow(typeof(RepeatInterval))]
     [DataRow(typeof(Theme))]
+    [DataRow(typeof(PromptForAccessResult))]
     public void DisplayedEnums_HaveKeys(Type enumType)
     {
         // Valeurs affichées par L.EnumValue(…) : clé enum.<Type>.<Valeur>.
@@ -168,6 +169,25 @@ public partial class LocaleFilesTests
             .ToList();
         Assert.IsEmpty(missing, "Clés absentes de locales/fr.json :" + Environment.NewLine + string.Join(Environment.NewLine, missing));
     }
+
+    [TestMethod]
+    [DataRow("Server/Hubs")]
+    [DataRow("Server/Services/DataService.cs")]
+    public void ResultReasons_AreLocalized(string path)
+    {
+        // Raison d'échec affichée à l'utilisateur (toast, viewer, client desktop) : jamais un texte écrit en dur.
+        var full = Path.Combine(RepoRoot, path);
+        var files = Directory.Exists(full) ? Directory.EnumerateFiles(full, "*.cs", SearchOption.AllDirectories) : [full];
+        var found = files
+            .SelectMany(f => File.ReadLines(f).Select((line, i) => (File: f, Line: i + 1, Text: line)))
+            .Where(l => HardCodedReasonRegex().IsMatch(l.Text))
+            .Select(l => $"{Path.GetRelativePath(RepoRoot, l.File)}:{l.Line}")
+            .ToList();
+        Assert.IsEmpty(found, "Raisons écrites en dur (utiliser _localizer[\"…\"]) :" + Environment.NewLine + string.Join(Environment.NewLine, found));
+    }
+
+    [GeneratedRegex("""(Result\.Fail(<[^>]*>)?|ShowMessage|ShowToast2?)\(\s*\$?"[^"]*[A-Za-zÀ-ÿ]{3,}""")]
+    private static partial Regex HardCodedReasonRegex();
 
     [TestMethod]
     public void IcuArguments_ParsesNestedAndQuoted()

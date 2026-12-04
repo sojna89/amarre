@@ -1,3 +1,4 @@
+import { t } from "./I18n.js";
 import { ViewerApp } from "./App.js";
 import { ConvertUInt8ArrayToBase64 } from "./Utilities.js";
 import { WindowsSession } from "./Models/WindowsSession.js";
@@ -98,10 +99,10 @@ export function Prompt(promptMessage: string): Promise<string> {
         buttonsDiv.classList.add("buttons-footer");
 
         var cancelButton = document.createElement("button");
-        cancelButton.innerHTML = "Cancel";
+        cancelButton.textContent = t("viewer.prompt.cancel");
 
         var okButton = document.createElement("button");
-        okButton.innerHTML = "OK";
+        okButton.textContent = t("viewer.prompt.ok");
 
         buttonsDiv.appendChild(okButton);
         buttonsDiv.appendChild(cancelButton);
@@ -147,7 +148,7 @@ export function ShowToast(message: string) {
 
 export function ToggleConnectUI(shown: boolean) {
     if (shown) {
-        ConnectButton.innerText = "Se connecter";
+        ConnectButton.innerText = t("viewer.connect.button");
         Screen2DContext.clearRect(0, 0, ScreenViewer.width, ScreenViewer.height);
         ScreenViewerWrapper.setAttribute("hidden", "hidden");
         if (ViewerApp.Mode == RemoteControlMode.Attended) {
@@ -199,14 +200,14 @@ export function UpdateDisplays(selectedDisplay: string, displayNames: string[], 
 
         var img = document.createElement("img");
         img.className = "monitor-thumbnail";
-        img.alt = `Écran ${i + 1} (${displayNames[i]})`;
+        img.alt = t("viewer.screens.thumbnailAlt", { number: i + 1, name: displayNames[i] });
         var cachedSrc = _thumbnailMap.get(displayNames[i]);
         if (cachedSrc) {
             img.src = cachedSrc;
         }
 
         var label = document.createElement("span");
-        label.innerText = `Écran ${i + 1}`;
+        label.innerText = t("viewer.screens.screen", { number: i + 1 });
 
         if (displayNames[i] == selectedDisplay) {
             button.classList.add("toggled");
@@ -265,7 +266,7 @@ export function RenderMonitorLayout(selectedDisplay: string, layouts: DisplayLay
         }
 
         var displayName = layout.DisplayName;
-        var monitorLabel = `Écran ${li + 1}`;
+        var monitorLabel = t("viewer.screens.screen", { number: li + 1 });
         rect.addEventListener("click", () => {
             ViewerApp.MessageSender.SendSelectScreen(displayName, monitorLabel);
             ScreenSelectMenu.classList.toggle("open");
@@ -282,8 +283,8 @@ export function RenderMonitorLayout(selectedDisplay: string, layouts: DisplayLay
 export function UpdateMetrics(metricsDto: SessionMetricsDto) {
     FpsDiv.innerHTML = metricsDto.Fps.toFixed(0);
     MbpsDiv.innerHTML = metricsDto.Mbps.toFixed(2);
-    LatencyDiv.innerHTML = `${metricsDto.RoundTripLatency.toFixed(2)}ms`;
-    GpuDiv.innerHTML = metricsDto.IsGpuAccelerated ? "Enabled" : "Unavailable";
+    LatencyDiv.textContent = t("viewer.metrics.latencyValue", { latency: metricsDto.RoundTripLatency.toFixed(2) });
+    GpuDiv.textContent = metricsDto.IsGpuAccelerated ? t("viewer.metrics.gpuEnabled") : t("viewer.metrics.gpuUnavailable");
 }
 
 export function UpdateWindowsSessions(windowsSessions: Array<WindowsSession>) {
@@ -305,8 +306,8 @@ export function UpdateWindowsSessions(windowsSessions: Array<WindowsSession>) {
 
         var option = document.createElement("option");
         option.value = String(x.ID);
-        option.text = `${sessionType} (ID: ${x.ID} | User: ${x.Username})`;
-        option.title = `${sessionType} Session (ID: ${x.ID} | User: ${x.Username})`;
+        option.text = t("viewer.windowsSession.option", { type: sessionType, id: x.ID, user: x.Username });
+        option.title = t("viewer.windowsSession.optionTitle", { type: sessionType, id: x.ID, user: x.Username });
         WindowsSessionSelect.options.add(option);
     });
 }

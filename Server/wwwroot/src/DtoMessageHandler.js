@@ -1,3 +1,4 @@
+import { t } from "./I18n.js";
 import * as UI from "./UI.js";
 import { DtoType } from "./Enums/DtoType.js";
 import { ViewerApp } from "./App.js";
@@ -73,7 +74,7 @@ export class DtoMessageHandler {
         if (!screenDataDto) {
             return;
         }
-        document.title = `${screenDataDto.MachineName} - Remote Control Session`;
+        document.title = t("viewer.page.sessionTitle", { machineName: screenDataDto.MachineName });
         UI.ToggleConnectUI(false);
         UI.SetScreenSize(screenDataDto.ScreenWidth, screenDataDto.ScreenHeight);
         UI.UpdateDisplays(screenDataDto.SelectedDisplay, screenDataDto.DisplayNames, screenDataDto.DisplayLayouts);

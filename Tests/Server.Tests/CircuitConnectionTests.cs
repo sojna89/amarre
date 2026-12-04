@@ -1,5 +1,6 @@
 ﻿#nullable enable
 using Remotely.Server.Services;
+using Remotely.Server.Tests.Localization;
 using Bitbound.SimpleMessenger;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -63,7 +64,8 @@ public class CircuitConnectionTests
             _remoteControlSessionCache.Object,
             _agentSessionCache.Object,
             _messenger.Object,
-            _logger.Object);
+            _logger.Object,
+            RepoLocalizer.French);
     }
 
     [TestMethod]

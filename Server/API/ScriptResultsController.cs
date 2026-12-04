@@ -1,4 +1,5 @@
-﻿using Remotely.Shared.Extensions;
+﻿using Microsoft.Extensions.Localization;
+using Remotely.Shared.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Remotely.Server.Auth;
@@ -17,15 +18,18 @@ public class ScriptResultsController : ControllerBase
     private readonly IDataService _dataService;
     private readonly IEmailSenderEx _emailSender;
     private readonly ILogger<ScriptResultsController> _logger;
+    private readonly IStringLocalizer _localizer;
 
     public ScriptResultsController(
         IDataService dataService, 
         IEmailSenderEx emailSenderEx,
-        ILogger<ScriptResultsController> logger)
+        ILogger<ScriptResultsController> logger,
+        IStringLocalizer localizer)
     {
         _dataService = dataService;
         _emailSender = emailSenderEx;
         _logger = logger;
+        _localizer = localizer;
     }
 
     [HttpGet]
@@ -122,15 +126,16 @@ public class ScriptResultsController : ControllerBase
                     static string H(string? value) => System.Net.WebUtility.HtmlEncode(value ?? string.Empty);
 
                     await _emailSender.SendEmailAsync(savedScript.SendErrorEmailTo,
-                        "Alerte d'exécution de script",
-                        $"Une alerte a été déclenchée pendant l'exécution du script {H(savedScript.Name)} sur l'appareil {H(device.DeviceName)}. <br /><br />" +
-                            $"ID de l'appareil : {H(device.ID)} <br /> " +
-                            $"Nom de l'appareil : {H(device.DeviceName)} <br /> " +
-                            $"Alias de l'appareil : {H(device.Alias)} <br /> " +
-                            $"Groupe de l'appareil (s'il y en a un) : {H(device.DeviceGroup?.Name)} <br /> " +
-
-                            $"Sortie d'erreur : <br /> <br /> " +
-                            $"{string.Join("<br /> <br />", errorOut.Select(H))}");
+                        _localizer["scripts.alertEmail.subject"],
+                        _localizer["scripts.alertEmail.body", new
+                        {
+                            script = H(savedScript.Name),
+                            device = H(device.DeviceName),
+                            deviceId = H(device.ID),
+                            alias = H(device.Alias),
+                            group = H(device.DeviceGroup?.Name),
+                            errors = string.Join("<br /> <br />", errorOut.Select(H)),
+                        }]);
                 }
             }
         }

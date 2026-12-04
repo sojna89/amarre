@@ -7,6 +7,7 @@ using Moq;
 using Remotely.Server.Hubs;
 using Remotely.Server.Models;
 using Remotely.Server.Services;
+using Remotely.Server.Tests.Localization;
 using Remotely.Server.Services.Stores;
 using Remotely.Server.Tests.Mocks;
 using Remotely.Shared.Entities;
@@ -60,7 +61,8 @@ public class UnattendedSessionAccessKeyTests
             sessionCache.Object,
             agentCache.Object,
             new Mock<IMessenger>().Object,
-            new Mock<ILogger<CircuitConnection>>().Object)
+            new Mock<ILogger<CircuitConnection>>().Object,
+            RepoLocalizer.French)
         {
             User = _testData.Org1Admin1,
         };
@@ -179,7 +181,8 @@ public class UnattendedSessionAccessKeyTests
             new Mock<IAgentHubSessionCache>().Object,
             new Mock<IHubContext<AgentHub, IAgentHubClient>>().Object,
             new Mock<IHubContext<ViewerHub, IViewerHubClient>>().Object,
-            new Mock<ILogger<DesktopHub>>().Object)
+            new Mock<ILogger<DesktopHub>>().Object,
+            RepoLocalizer.French)
         {
             Context = context.Object,
         };

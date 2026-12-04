@@ -1,3 +1,4 @@
+import { t } from "./I18n.js";
 import { ShowToast } from "./UI.js";
 export class ClipboardWatcher {
     // Sens local -> distant : géré par l'événement "paste" (Ctrl+V) dans
@@ -29,7 +30,7 @@ export class ClipboardWatcher {
             if (this.NewClipboardText == text) {
                 this.NewClipboardText = null;
             }
-            ShowToast("Presse-papier mis à jour.");
+            ShowToast(t("viewer.toast.clipboardUpdated"));
         }
         catch {
             // On garde le texte en attente.

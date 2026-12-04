@@ -1,4 +1,5 @@
-﻿using Remotely.Shared.Extensions;
+﻿using Microsoft.Extensions.Localization;
+using Remotely.Shared.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -21,18 +22,21 @@ public class OrganizationManagementController : ControllerBase
     private readonly IDataService _dataService;
     private readonly IEmailSenderEx _emailSender;
     private readonly ILogger<OrganizationManagementController> _logger;
+    private readonly IStringLocalizer _localizer;
     private readonly UserManager<RemotelyUser> _userManager;
 
     public OrganizationManagementController(
         UserManager<RemotelyUser> userManager,
         IDataService dataService,
         IEmailSenderEx emailSender,
-        ILogger<OrganizationManagementController> logger)
+        ILogger<OrganizationManagementController> logger,
+        IStringLocalizer localizer)
     {
         _dataService = dataService;
         _userManager = userManager;
         _emailSender = emailSender;
         _logger = logger;
+        _localizer = localizer;
     }
 
     // A server admin account can only be changed by a server admin (API keys never qualify).
@@ -363,14 +367,10 @@ public class OrganizationManagementController : ControllerBase
             var baseUri = PublicUrl.Resolve(settings.PublicUrl, settings.ServerUrl, $"{Request.Scheme}://{Request.Host}/");
             var inviteURL = new Uri(baseUri, $"Invite/{newInvite.Value.ID}").AbsoluteUri;
             var logoUrl = new Uri(baseUri, "images/Remotely_Logo.png").AbsoluteUri;
-            var emailResult = await _emailSender.SendEmailAsync(invite.InvitedUser, "Invitation à rejoindre une organisation Amarre",
+            var emailResult = await _emailSender.SendEmailAsync(invite.InvitedUser, _localizer["organization.inviteEmail.subject"],
                         $@"<img src='{HtmlEncoder.Default.Encode(logoUrl)}'/>
                             <br><br>
-                            Bonjour,
-                            <br><br>
-                            Vous êtes invité à rejoindre une organisation dans Amarre.
-                            <br><br>
-                            Pour la rejoindre, <a href='{HtmlEncoder.Default.Encode(inviteURL)}'>cliquez ici</a>.",
+                            {_localizer["organization.inviteEmail.body", new { url = HtmlEncoder.Default.Encode(inviteURL) }]}",
                         orgId);
 
             if (!emailResult)
