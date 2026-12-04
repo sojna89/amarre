@@ -39,6 +39,7 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
     private readonly IDialogProvider _dialogProvider;
     private readonly IDesktopHubConnection _hubConnection;
     private readonly IServiceProvider _serviceProvider;
+    private readonly IDesktopTranslationsLoader _translationsLoader;
     private readonly IViewModelFactory _viewModelFactory;
     private IList<IViewer> _selectedViewers = new List<IViewer>();
 
@@ -51,6 +52,7 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
       IViewModelFactory viewModelFactory,
       IDesktopEnvironment environmentHelper,
       IDialogProvider dialogProvider,
+      IDesktopTranslationsLoader translationsLoader,
       ILogger<MainViewViewModel> logger)
       : base(brandingProvider, dispatcher, logger)
     {
@@ -60,6 +62,7 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
         _viewModelFactory = viewModelFactory;
         _environment = environmentHelper;
         _dialogProvider = dialogProvider;
+        _translationsLoader = translationsLoader;
 
         _appState.ViewerRemoved += ViewerRemoved;
         _appState.ViewerAdded += ViewerAdded;
@@ -168,15 +171,15 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
             OperatingSystem.IsLinux() && 
             !_environment.IsElevated)
         {
-            await _dialogProvider.Show("Veuillez lancer avec sudo.", "Sudo requis", MessageBoxType.OK);
+            await _dialogProvider.Show(DesktopText.Get("desktop.main.sudoRequired"), DesktopText.Get("desktop.main.sudoRequiredTitle"), MessageBoxType.OK);
             Environment.Exit(0);
         }
 
-        StatusMessage = "Initializing...";
+        StatusMessage = DesktopText.Get("desktop.main.status.initializing");
 
         await InstallDependencies();
 
-        StatusMessage = "Retrieving...";
+        StatusMessage = DesktopText.Get("desktop.main.status.retrieving");
 
         while (string.IsNullOrWhiteSpace(Host))
         {
@@ -186,6 +189,9 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
 
         _appState.Host = Host;
         _appState.Mode = Shared.Enums.AppMode.Attended;
+
+        // Serveur saisi ou changé ici : sa langue s'applique à la fenêtre déjà ouverte.
+        await _translationsLoader.Load(Host, _dispatcher.ApplicationExitingToken);
 
         try
         {
@@ -198,7 +204,7 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
                     await _dispatcher.InvokeAsync(() =>
                     {
                         Viewers.Clear();
-                        StatusMessage = "Déconnecté";
+                        StatusMessage = DesktopText.Get("desktop.main.status.disconnected");
                     });
                 };
 
@@ -207,7 +213,7 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
                     await _dispatcher.InvokeAsync(() =>
                     {
                         Viewers.Clear();
-                        StatusMessage = "Reconnexion…";
+                        StatusMessage = DesktopText.Get("desktop.main.status.reconnecting");
                     });
                 };
 
@@ -228,8 +234,8 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
         }
 
         // If we got here, something went wrong.
-        StatusMessage = "Échec";
-        await _dialogProvider.Show("Échec de la connexion au serveur.", "Échec de la connexion", MessageBoxType.OK);
+        StatusMessage = DesktopText.Get("desktop.main.status.failed");
+        await _dialogProvider.Show(DesktopText.Get("desktop.main.connectionFailed"), DesktopText.Get("desktop.main.connectionFailedTitle"), MessageBoxType.OK);
     }
 
     public async Task PromptForHostName()
@@ -253,7 +259,7 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
             serverUri.Scheme != Uri.UriSchemeHttp && serverUri.Scheme != Uri.UriSchemeHttps)
         {
             _logger.LogWarning("Server URL is not valid.");
-            await _dialogProvider.Show("Server URL must be a valid Uri (e.g. https://example.com).", "Invalid Server URL", MessageBoxType.OK);
+            await _dialogProvider.Show(DesktopText.Get("desktop.hostPrompt.invalidUrl"), DesktopText.Get("desktop.hostPrompt.invalidUrlTitle"), MessageBoxType.OK);
             return;
         }
 
@@ -310,8 +316,8 @@ public class MainViewViewModel : BrandedViewModelBase, IMainViewViewModel
     private async void ScreenCastRequested(object? sender, ScreenCastRequest screenCastRequest)
     {
         var result = await _dialogProvider.Show(
-            $"Vous avez reçu une demande de connexion de {screenCastRequest.RequesterName}. Accepter ?",
-            "Demande de connexion",
+            DesktopText.Get("desktop.main.connectionRequest", new { requester = screenCastRequest.RequesterName }),
+            DesktopText.Get("desktop.main.connectionRequestTitle"),
             MessageBoxType.YesNo);
 
         if (result == MessageBoxResult.Yes)

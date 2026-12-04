@@ -211,14 +211,14 @@ public class FileTransferServiceWin : IFileTransferService
         // Prevent multiple dialogs from popping up.
         if (_result is null)
         {
-            _result = await _dialogProvider.Show("Transfert terminé. Ouvrir le dossier ?",
-                "Transfert terminé",
+            _result = await _dialogProvider.Show(DesktopText.Get("desktop.fileTransfer.completeOpenFolder"),
+                DesktopText.Get("desktop.fileTransfer.completeTitle"),
                 MessageBoxType.YesNo);
 
             if (_result == MessageBoxResult.Yes && !OpenFolder(GetBaseDirectory()))
             {
-                await _dialogProvider.Show($"Fichiers enregistrés dans :\n\n{GetBaseDirectory()}",
-                    "Transfert terminé",
+                await _dialogProvider.Show(DesktopText.Get("desktop.fileTransfer.savedTo", new { folder = GetBaseDirectory() }),
+                    DesktopText.Get("desktop.fileTransfer.completeTitle"),
                     MessageBoxType.OK);
             }
 

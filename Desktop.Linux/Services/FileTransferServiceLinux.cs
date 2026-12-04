@@ -153,8 +153,8 @@ public class FileTransferServiceLinux : IFileTransferService
         {
             _messageBoxPending = true;
 
-            await _dialogProvider.Show($"Transfert terminé. Fichiers enregistrés dans :\n\n{GetBaseDirectory()}",
-                "Tranfer Complete",
+            await _dialogProvider.Show(DesktopText.Get("desktop.fileTransfer.completeSavedTo", new { folder = GetBaseDirectory() }),
+                DesktopText.Get("desktop.fileTransfer.completeTitle"),
                 MessageBoxType.OK);
 
             _messageBoxPending = false;

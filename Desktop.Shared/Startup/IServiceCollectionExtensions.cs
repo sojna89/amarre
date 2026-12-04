@@ -1,3 +1,4 @@
+using Remotely.Desktop.Shared.Localization;
 using Remotely.Desktop.Shared.Services;
 using Remotely.Shared.Services;
 using Microsoft.AspNetCore.SignalR.Client;
@@ -26,6 +27,7 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<IDesktopEnvironment, DesktopEnvironment>();
         services.AddSingleton<IDtoMessageHandler, DtoMessageHandler>();
         services.AddSingleton<IBrandingProvider, BrandingProvider>();
+        services.AddSingleton<IDesktopTranslationsLoader, DesktopTranslationsLoader>();
         services.AddSingleton<IAppState, AppState>();
         services.AddSingleton<IViewerFactory, ViewerFactory>();
         services.AddTransient<IScreenCaster, ScreenCaster>();

@@ -43,8 +43,8 @@ public class BrandedViewModelBase : ObservableObject, IBrandedViewModelBase
 
     public string ProductName
     {
-        get => Get<string?>() ?? "Assistance à distance";
-        set => Set(value ?? "Assistance à distance");
+        get => Get<string?>() ?? DesktopText.Get("desktop.common.defaultProduct");
+        set => Set(value ?? DesktopText.Get("desktop.common.defaultProduct"));
     }
 
     public WindowIcon? WindowIcon

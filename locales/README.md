@@ -28,6 +28,7 @@ Un fichier JSON par langue : `fr.json`, `en.json`, `pt-BR.json`…
 - À plat, en anglais, par écran puis par élément : `écran.bloc.élément` (`deploy.toast.linkCopied`).
 - `common.*` pour les textes partagés entre écrans (`common.copy`).
 - `viewer.*` pour la page de prise en main : seules ces clés sont envoyées au navigateur.
+- `desktop.*` pour le client desktop (Windows, Linux) : seules ces clés y sont embarquées et envoyées.
 - `model.<Type>.<Propriété>` pour le nom affiché d'une propriété (`model.Device.AgentVersion`, utilisé pour le tri des appareils).
 - `enum.<Type>.<Valeur>` pour une valeur d'énumération affichée (`enum.RepeatInterval.Daily`).
 - `validation.*` pour les messages génériques des formulaires (`validation.required`), `identity.<Code>` pour les erreurs
@@ -86,11 +87,18 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
   partagées : `result.*` (`result.userNotFound`). Les réponses d'erreur de l'API REST restent en anglais (intégrations).
 - Page du viewer (`Viewer.cshtml`) : `@L["viewer.…"]` comme dans les composants.
 - Viewer (TypeScript) : `t("viewer.connect")`, `t("viewer.devices", { count })` depuis `src/I18n.js`.
+- Client desktop : `Text="{l:T desktop.main.viewers}"` dans les vues Avalonia
+  (`xmlns:l="using:Remotely.Desktop.UI.Localization"`), `DesktopText.Get("desktop.chat.header", new { organization })` en C#.
+  Le français de `fr.json` est embarqué dans l'exécutable (textes avant la connexion) ; au démarrage et à chaque
+  changement de serveur, le client demande au serveur sa langue et ses messages `desktop.*` (`GET api/localization/desktop`,
+  traductions de `AppData/locales` comprises) et les fenêtres ouvertes se mettent à jour.
 
 ## Contrôles (tests `Server.Tests/Localization`)
 
 - Chaque message est un ICU valide, avec des formats portables.
-- Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `L.Html("…")`, `[Display(Name = "…")]`, `ErrorMessage = "…"`, `t("…")`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`.
+- Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `L.Html("…")`, `[Display(Name = "…")]`, `ErrorMessage = "…"`, `t("…")`,
+  `DesktopText.Get("…")`, `{l:T …}`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`, celles du client desktop par `desktop.`.
+- Aucun texte écrit en dur dans les vues du client desktop (`.axaml`) ni dans ses boîtes de dialogue.
 - Chaque propriété d'un modèle affichée par `L.DisplayName` a sa clé `model.*`, chaque valeur d'énumération affichée par `L.EnumValue` sa clé `enum.*`.
 - Une traduction n'a que des clés de `fr.json`, avec les mêmes paramètres.
 - Aucune raison d'échec écrite en dur dans les hubs et `DataService` (`Result.Fail("…")`, `ShowMessage("…")`).

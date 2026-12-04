@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\Remotely_Icon.png" />
+    <!-- Textes en français avant la connexion au serveur (voir Localization/DesktopText.cs). -->
+    <EmbeddedResource Include="..\locales\fr.json" LogicalName="Remotely.Desktop.Shared.locales.fr.json" />
   </ItemGroup>
 
   <ItemGroup>

@@ -12,7 +12,8 @@ public class FakeFileTransferViewModel : FakeBrandedViewModelBase, IFileTransfer
     public ObservableCollection<FileUpload> FileUploads { get; } = new();
 
     public string ViewerConnectionId { get; set; } = string.Empty;
-    public string ViewerName { get; set; } = string.Empty;
+    public string ViewerName { get; set; } = "Designer";
+    public string Header => DesktopText.Get("desktop.fileTransfer.header", new { viewer = ViewerName });
 
     public ICommand OpenFileUploadDialogCommand { get; } = new RelayCommand(() => { });
 

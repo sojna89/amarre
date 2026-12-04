@@ -18,6 +18,8 @@ public interface IFileTransferWindowViewModel : IBrandedViewModelBase
     ICommand RemoveFileUploadCommand { get; }
     string ViewerConnectionId { get; set; }
     string ViewerName { get; set; }
+    /// <summary>« Envoyer des fichiers à &lt;spectateur&gt; ».</summary>
+    string Header { get; }
 
     void RemoveFileUpload(FileUpload? fileUpload);
     Task UploadFile(string filePath);
@@ -64,8 +66,14 @@ public class FileTransferWindowViewModel : BrandedViewModelBase, IFileTransferWi
     public string ViewerName
     {
         get => Get<string>() ?? string.Empty;
-        set => Set(value);
+        set
+        {
+            Set(value);
+            NotifyPropertyChanged(nameof(Header));
+        }
     }
+
+    public string Header => DesktopText.Get("desktop.fileTransfer.header", new { viewer = ViewerName });
 
     public void RemoveFileUpload(FileUpload? fileUpload)
     {
@@ -118,7 +126,7 @@ public class FileTransferWindowViewModel : BrandedViewModelBase, IFileTransferWi
         var startFolder = await window.StorageProvider.TryGetFolderFromPathAsync(new Uri(initialDir));
         var result = await window.StorageProvider.OpenFilePickerAsync(new()
         {
-            Title = "Envoyer des fichiers",
+            Title = DesktopText.Get("desktop.fileTransfer.pickerTitle"),
             AllowMultiple = true,
             SuggestedStartLocation = startFolder
         });

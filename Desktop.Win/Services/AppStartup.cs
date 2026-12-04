@@ -20,6 +20,7 @@ internal class AppStartup : IAppStartup
     private readonly IIdleTimer _idleTimer;
     private readonly IShutdownService _shutdownService;
     private readonly IBrandingProvider _brandingProvider;
+    private readonly IDesktopTranslationsLoader _translationsLoader;
     private readonly ILogger<AppStartup> _logger;
 
     public AppStartup(
@@ -34,6 +35,7 @@ internal class AppStartup : IAppStartup
         IIdleTimer idleTimer,
         IShutdownService shutdownService,
         IBrandingProvider brandingProvider,
+        IDesktopTranslationsLoader translationsLoader,
         ILogger<AppStartup> logger)
     {
         _appState = appState;
@@ -47,12 +49,15 @@ internal class AppStartup : IAppStartup
         _idleTimer = idleTimer;
         _shutdownService = shutdownService;
         _brandingProvider = brandingProvider;
+        _translationsLoader = translationsLoader;
         _logger = logger;
     }
 
     public async Task Run()
     {
         await _brandingProvider.Initialize();
+        // Langue du serveur avant d'ouvrir une fenêtre (adresse connue : arguments ou données embarquées).
+        await _translationsLoader.Load(_appState.Host);
 
         _messageLoop.StartMessageLoop();
 

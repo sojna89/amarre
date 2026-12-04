@@ -1,5 +1,6 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Remotely.Desktop.UI.Localization"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:Remotely.Desktop.UI.ViewModels"
@@ -22,12 +23,8 @@
   <Grid Margin="15 10 40 15" ColumnDefinitions="Auto, 10, *">
 	  <Image Grid.Column="0" Height="50" Width="50" Source="{Binding Icon}" VerticalAlignment="Center" />
 	  <StackPanel Grid.Column="2" VerticalAlignment="Center">
-        <TextBlock Classes="SectionHeader">
-          Contrôle à distance actif
-        </TextBlock>
-        <TextBlock>
-          Une session de contrôle à distance a démarré.
-        </TextBlock>
+        <TextBlock Classes="SectionHeader" Text="{l:T desktop.sessionIndicator.title}" />
+        <TextBlock Text="{l:T desktop.sessionIndicator.message}" />
 	  </StackPanel>
   </Grid>
 </Window>
