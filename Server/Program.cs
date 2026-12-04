@@ -303,7 +303,8 @@ _ = app.Services.GetRequiredService<Remotely.Shared.Localization.LocaleCatalog>(
 
 app.UseForwardedHeaders();
 
-// Culture de la langue active (dates, nombres) pour les pages, l'API et les circuits Blazor.
+// Culture de la langue active (dates, nombres) pour les pages, l'API et les circuits Blazor,
+// seulement si ApplicationOptions:ApplyLanguageCulture est activé (désactivé par défaut).
 app.UseAmarreCulture();
 
 if (settings.UseHttpLogging)

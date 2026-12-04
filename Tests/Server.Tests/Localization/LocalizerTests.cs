@@ -82,6 +82,40 @@ public class LocalizerTests
     }
 
     [TestMethod]
+    public void Format_WithoutLanguageCulture_KeepsServerFormats_ButFrenchPlurals()
+    {
+        var catalog = Catalog(("fr", """
+            {
+              "uploaded": "Déposé le : {date} UTC",
+              "size": "{n} Go",
+              "short": "{date, date, short}",
+              "devices": "{count, plural, one {# appareil} other {# appareils}}"
+            }
+            """));
+        var localizer = new MessageLocalizer(catalog, useLanguageCulture: false);
+        var date = new DateTime(2026, 12, 3, 14, 5, 7);
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            // Culture du serveur dans l'image Docker (aucune variable LANG).
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            Assert.AreEqual($"Déposé le : {date} UTC", localizer.Format("fr", "uploaded", new { date }));
+            Assert.AreEqual("Déposé le : 12/03/2026 14:05:07 UTC", localizer.Format("fr", "uploaded", new { date }));
+            Assert.AreEqual("12.5 Go", localizer.Format("fr", "size", new { n = 12.5 }));
+            Assert.AreEqual("12/03/2026", localizer.Format("fr", "short", new { date }));
+            // Pluriel français (0 → singulier), pas anglais.
+            Assert.AreEqual("0 appareil", localizer.Format("fr", "devices", new { count = 0 }));
+
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+            Assert.AreEqual("12,5 Go", localizer.Format("fr", "size", new { n = 12.5 }));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [TestMethod]
     public void Format_InvalidMessage_ReturnsPatternAndReportsError()
     {
         var errors = new List<string>();

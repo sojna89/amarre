@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using Remotely.Server.Options;
 using Remotely.Shared.Localization;
 
 namespace Remotely.Server.Services.Localization;
@@ -38,8 +40,10 @@ public static class LocalizationSetup
         services.AddSingleton(sp =>
         {
             var logger = sp.GetRequiredService<ILogger<MessageLocalizer>>();
+            var appOptions = sp.GetRequiredService<IOptions<ApplicationOptions>>().Value;
             return new MessageLocalizer(sp.GetRequiredService<LocaleCatalog>(),
-                (language, key, ex) => logger.LogWarning(ex, "Message « {Key} » ({Language}) impossible à mettre en forme.", key, language));
+                (language, key, ex) => logger.LogWarning(ex, "Message « {Key} » ({Language}) impossible à mettre en forme.", key, language),
+                useLanguageCulture: appOptions.ApplyLanguageCulture);
         });
 
         services.AddSingleton<ILanguageProvider, DefaultLanguageProvider>();
@@ -50,11 +54,18 @@ public static class LocalizationSetup
     }
 
     /// <summary>
-    /// Applique la culture de la langue active (dates, nombres) à chaque requête, y compris aux circuits
-    /// Blazor qu'elles ouvrent.
+    /// Si <see cref="ApplicationOptions.ApplyLanguageCulture"/> est activé : applique la culture de la langue active
+    /// (dates, nombres) à chaque requête, y compris aux circuits Blazor qu'elles ouvrent. Sinon, rien ne change :
+    /// la culture reste celle du serveur.
     /// </summary>
     public static IApplicationBuilder UseAmarreCulture(this IApplicationBuilder app)
     {
+        var appOptions = app.ApplicationServices.GetRequiredService<IOptions<ApplicationOptions>>().Value;
+        if (!appOptions.ApplyLanguageCulture)
+        {
+            return app;
+        }
+
         return app.Use(async (context, next) =>
         {
             var culture = context.RequestServices.GetRequiredService<ILanguageProvider>().CurrentCulture;

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Reflection;
 using Jeffijoe.MessageFormat;
 
@@ -9,13 +10,21 @@ namespace Remotely.Shared.Localization;
 /// Met en forme les messages ICU MessageFormat (pluriel, select, paramètres nommés, dates et nombres)
 /// d'un <see cref="LocaleCatalog"/>. Sans état propre à une langue : sûr en singleton.
 /// </summary>
-public sealed class MessageLocalizer(LocaleCatalog catalog, Action<string, string, Exception>? onFormatError = null)
+/// <param name="useLanguageCulture">
+/// <c>true</c> : dates et nombres des messages mis en forme selon la langue (fr : 03/12/2026, 12,5).
+/// <c>false</c> : selon la culture courante (<see cref="CultureInfo.CurrentCulture"/>), comme le reste de la page ;
+/// les règles de pluriel restent celles de la langue dans les deux cas.
+/// </param>
+public sealed class MessageLocalizer(
+    LocaleCatalog catalog,
+    Action<string, string, Exception>? onFormatError = null,
+    bool useLanguageCulture = true)
 {
     private static readonly IReadOnlyDictionary<string, object?> _noArgs = new Dictionary<string, object?>();
     private static readonly ConcurrentDictionary<Type, PropertyInfo[]> _propertyCache = new();
 
-    // Une instance par langue (règles de pluriel, culture). MessageFormatter n'étant pas garanti
-    // thread-safe, chaque instance est utilisée sous verrou.
+    // Une instance par langue (règles de pluriel, culture), et par culture courante si les formats en dépendent.
+    // MessageFormatter n'étant pas garanti thread-safe, chaque instance est utilisée sous verrou.
     private readonly ConcurrentDictionary<string, MessageFormatter> _formatters = new(StringComparer.OrdinalIgnoreCase);
 
     public LocaleCatalog Catalog { get; } = catalog;
@@ -63,15 +72,18 @@ public sealed class MessageLocalizer(LocaleCatalog catalog, Action<string, strin
         var dict = new Dictionary<string, object?>(arguments.Length);
         for (var i = 0; i < arguments.Length; i++)
         {
-            dict[i.ToString(System.Globalization.CultureInfo.InvariantCulture)] = arguments[i];
+            dict[i.ToString(CultureInfo.InvariantCulture)] = arguments[i];
         }
         return dict;
     }
 
     private string FormatPattern(string language, string key, string pattern, IReadOnlyDictionary<string, object?> args)
     {
-        var formatter = _formatters.GetOrAdd(language,
-            static lang => new MessageFormatter(useCache: true, culture: LocaleCatalog.GetCulture(lang)));
+        var formatter = useLanguageCulture
+            ? _formatters.GetOrAdd(language,
+                static lang => new MessageFormatter(useCache: true, culture: LocaleCatalog.GetCulture(lang)))
+            : _formatters.GetOrAdd($"{language}|{CultureInfo.CurrentCulture.Name}",
+                _ => new MessageFormatter(useCache: true, culture: WithCurrentFormats(language)));
         try
         {
             lock (formatter)
@@ -85,6 +97,17 @@ public sealed class MessageLocalizer(LocaleCatalog catalog, Action<string, strin
             onFormatError?.Invoke(language, key, ex);
             return pattern;
         }
+    }
+
+    /// <summary>
+    /// Culture de la langue (règles de pluriel) avec les formats de dates et de nombres de la culture courante.
+    /// </summary>
+    private static CultureInfo WithCurrentFormats(string language)
+    {
+        var culture = (CultureInfo)LocaleCatalog.GetCulture(language).Clone();
+        culture.DateTimeFormat = CultureInfo.CurrentCulture.DateTimeFormat;
+        culture.NumberFormat = CultureInfo.CurrentCulture.NumberFormat;
+        return CultureInfo.ReadOnly(culture);
     }
 
     private static IReadOnlyDictionary<string, object?> ToDictionary(object? args)
@@ -102,7 +125,7 @@ public sealed class MessageLocalizer(LocaleCatalog catalog, Action<string, strin
                     var result = new Dictionary<string, object?>();
                     foreach (DictionaryEntry entry in legacy)
                     {
-                        result[Convert.ToString(entry.Key, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty] = entry.Value;
+                        result[Convert.ToString(entry.Key, CultureInfo.InvariantCulture) ?? string.Empty] = entry.Value;
                     }
                     return result;
                 }
