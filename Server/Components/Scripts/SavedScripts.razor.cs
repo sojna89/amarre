@@ -84,14 +84,14 @@ public partial class SavedScripts : AuthComponentBase
 
         if (!CanModifyScript)
         {
-            ToastService.ShowToast("Impossible de modifier le script d'un autre utilisateur.", classString: "bg-warning");
+            ToastService.ShowToast(L["scripts.saved.cannotModifyOthers"], classString: "bg-warning");
             return;
         }
         
         await DataService.AddOrUpdateSavedScript(_selectedScript, User.Id);
         await ParentPage.RefreshScripts();
-        ToastService.ShowToast("Script enregistré.");
-        _alertMessage = "Script enregistré.";
+        _alertMessage = L["scripts.saved.saved"];
+        ToastService.ShowToast(_alertMessage);
     }
 
     private async Task InstallLibrary()
@@ -107,8 +107,8 @@ public partial class SavedScripts : AuthComponentBase
         await ParentPage.RefreshScripts();
         ToastService.ShowToast2(
             result.Value == 0
-                ? "La bibliothèque est déjà complète."
-                : $"{result.Value} script(s) ajouté(s) dans « {ScriptLibrary.FolderPath} ».",
+                ? L["scripts.saved.libraryComplete"]
+                : L["scripts.saved.libraryInstalled", new { count = result.Value, folder = ScriptLibrary.FolderPath }],
             ToastType.Success);
     }
 
@@ -126,16 +126,16 @@ public partial class SavedScripts : AuthComponentBase
         {
             if (!CanDeleteScript)
             {
-                ToastService.ShowToast("Impossible de supprimer le script d'un autre utilisateur.", classString: "bg-warning");
+                ToastService.ShowToast(L["scripts.saved.cannotDeleteOthers"], classString: "bg-warning");
                 return;
             }
 
-            var result = await JsInterop.Confirm($"Supprimer le script {_selectedScript.Name} ?");
+            var result = await JsInterop.Confirm(L["scripts.saved.confirmDelete", new { name = _selectedScript.Name }]);
             if (result)
             {
                 await DataService.DeleteSavedScript(_selectedScript.Id);
-                ToastService.ShowToast("Script supprimé.");
-                _alertMessage = "Script supprimé.";
+                _alertMessage = L["scripts.saved.deleted"];
+                ToastService.ShowToast(_alertMessage);
                 await ParentPage.RefreshScripts();
                 _selectedScript = new()
                 {
@@ -146,7 +146,7 @@ public partial class SavedScripts : AuthComponentBase
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error while deleting script.");
-            ToastService.ShowToast2("Échec de la suppression du script", ToastType.Error);
+            ToastService.ShowToast2(L["scripts.saved.deleteFailed"], ToastType.Error);
         }
 
     }
@@ -195,19 +195,12 @@ public partial class SavedScripts : AuthComponentBase
 
     private void ShowAlertErrorHelp()
     {
-        ModalService.ShowModal("Alertes d'erreur des scripts", new[]
-        {
-            "Un script est en erreur dès qu'il écrit quelque chose sur la sortie d'erreur. " +
-            "Pour CMD, WinPS et Bash, un code de sortie différent de 0 compte aussi comme une erreur. " +
-            "(Le shell PowerShell Core intégré n'utilise pas de code de sortie.)",
-
-            "Pour PowerShell Core, tout texte écrit sur la sortie Warning ou Error déclenche une alerte. " +
-            "Pour en déclencher une selon votre propre logique, utilisez " +
-            "'Write-Error' ou 'Write-Warning' dans le script.",
-
-            "Pour Windows PowerShell, utilisez 'Write-Error'.",
-
-            "Pour Bash et CMD, sortez avec un code différent de 0."
-        });
+        ModalService.ShowModal(L["scripts.saved.alertHelp.title"],
+        [
+            L["scripts.saved.alertHelp.definition"],
+            L["scripts.saved.alertHelp.psCore"],
+            L["scripts.saved.alertHelp.winPs"],
+            L["scripts.saved.alertHelp.bashCmd"],
+        ]);
     }
 }

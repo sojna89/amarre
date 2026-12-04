@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Remotely.Server.Services.Localization;
 using Remotely.Shared.Entities;
+using Remotely.Shared.Enums;
 using Remotely.Shared.Models;
 using System;
 using System.Globalization;
@@ -19,6 +20,14 @@ public class LocalizerExtensionsTests
         // Sans clé model.RemotelyUserOptions.* : le [Display(Name = …)] de la propriété.
         Assert.AreEqual("Display Name", L.DisplayName(typeof(RemotelyUserOptions).GetProperty(nameof(RemotelyUserOptions.DisplayName))!));
         Assert.AreEqual(nameof(Device.ID), L.DisplayName(typeof(Device).GetProperty(nameof(Device.ID))!));
+    }
+
+    [TestMethod]
+    public void EnumValue_UsesEnumKey_ThenValueName()
+    {
+        Assert.AreEqual("Tous les jours", L.EnumValue(RepeatInterval.Daily));
+        // Sans clé enum.ScriptingShell.* : le nom de la valeur.
+        Assert.AreEqual("PSCore", L.EnumValue(ScriptingShell.PSCore));
     }
 
     [TestMethod]

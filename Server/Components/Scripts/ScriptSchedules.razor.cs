@@ -111,16 +111,16 @@ public partial class ScriptSchedules : AuthComponentBase
         {
             if (User?.Id != _selectedSchedule.CreatorId)
             {
-                ToastService.ShowToast("Impossible de supprimer la planification d'un autre utilisateur.", classString: "bg-warning");
+                ToastService.ShowToast(L["scripts.schedules.cannotDeleteOthers"], classString: "bg-warning");
                 return;
             }
 
-            var result = await JsInterop.Confirm($"Supprimer la planification {_selectedSchedule.Name} ?");
+            var result = await JsInterop.Confirm(L["scripts.schedules.confirmDelete", new { name = _selectedSchedule.Name }]);
             if (result)
             {
                 await DataService.DeleteScriptSchedule(_selectedSchedule.Id);
-                ToastService.ShowToast("Planification supprimée.");
-                _alertMessage = "Planification supprimée.";
+                _alertMessage = L["scripts.schedules.deleted"];
+                ToastService.ShowToast(_alertMessage);
                 CreateNew();
                 await ParentPage.RefreshScripts();
                 await RefreshSchedules();
@@ -129,7 +129,7 @@ public partial class ScriptSchedules : AuthComponentBase
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error while deleting script schedule.");
-            ToastService.ShowToast2("Échec de la suppression de la planification", ToastType.Error);
+            ToastService.ShowToast2(L["scripts.schedules.deleteFailed"], ToastType.Error);
         }
     }
 
@@ -176,19 +176,19 @@ public partial class ScriptSchedules : AuthComponentBase
 
         if (_selectedScript is null)
         {
-            ToastService.ShowToast("Sélectionnez un script à exécuter.", classString: "bg-warning");
+            ToastService.ShowToast(L["scripts.schedules.selectScript"], classString: "bg-warning");
             return;
         }
 
         if (!CanModifySchedule)
         {
-            ToastService.ShowToast("Impossible de modifier la planification d'un autre utilisateur.", classString: "bg-warning");
+            ToastService.ShowToast(L["scripts.schedules.cannotModifyOthers"], classString: "bg-warning");
             return;
         }
 
         if (!_selectedDevices.Any() && !_selectedDeviceGroups.Any())
         {
-            ToastService.ShowToast("Sélectionnez au moins un appareil ou un groupe.", classString: "bg-warning");
+            ToastService.ShowToast(L["scripts.selectTargets"], classString: "bg-warning");
             return;
         }
 
@@ -209,8 +209,8 @@ public partial class ScriptSchedules : AuthComponentBase
         await DataService.AddOrUpdateScriptSchedule(_selectedSchedule);
         CreateNew();
         await RefreshSchedules();
-        ToastService.ShowToast("Planification enregistrée.");
-        _alertMessage = "Planification enregistrée.";
+        _alertMessage = L["scripts.schedules.saved"];
+        ToastService.ShowToast(_alertMessage);
     }
 
     private async Task RefreshSchedules()
@@ -271,13 +271,4 @@ public partial class ScriptSchedules : AuthComponentBase
             _selectedScript = null;
         }
     }
-
-    private static string IntervalLabel(RepeatInterval interval) => interval switch
-    {
-        RepeatInterval.Hourly => "Toutes les heures",
-        RepeatInterval.Daily => "Tous les jours",
-        RepeatInterval.Weekly => "Toutes les semaines",
-        RepeatInterval.Monthly => "Tous les mois",
-        _ => $"{interval}"
-    };
 }
