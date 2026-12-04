@@ -8,7 +8,7 @@
 @inject IToastService ToastService
 @inject IModalService ModalService
 
-<h3 class="mb-3">Options utilisateur</h3>
+<h3 class="mb-3">@L["userOptions.title"]</h3>
 
 <div class="row">
     <div class="col-md-6">
@@ -23,29 +23,29 @@
             }
 
             <div class="form-group">
-                <label class="control-label">Votre nom</label>
+                <label class="control-label">@L["userOptions.displayName"]</label>
                 <br />
-                <InputText @bind-Value="_options.DisplayName" class="form-control" placeholder="Affiché aux clients à la place de votre e-mail" />
+                <InputText @bind-Value="_options.DisplayName" class="form-control" placeholder="@L["userOptions.displayNamePlaceholder"]" />
                 <br />
                 <ValidationMessage For="() => _options.DisplayName" />
             </div>
 
             <div class="form-group">
-                <label class="control-label">Thème</label>
+                <label class="control-label">@L["serverConfig.settings.theme"]</label>
                 <br />
                 <InputSelect @bind-Value="_options.Theme" class="form-control">
                     @foreach (var setting in Enum.GetValues(typeof(Theme)))
                     {
-                        <option @key="setting" value="@setting">@((Theme)setting == Theme.Dark ? "Sombre" : "Clair")</option>
+                        <option @key="setting" value="@setting">@L.EnumValue((Theme)setting)</option>
                     }
                 </InputSelect>
-                <div class="text-muted small mt-1">* Actualiser le navigateur pour l'appliquer.</div>
+                <div class="text-muted small mt-1">@L["organization.nameRefreshHint"]</div>
                 <ValidationMessage For="() => _options.Theme" />
             </div>
 
             <div class="form-group mt-5">
                 <label class="control-label">
-                    <span>Raccourcis de shell</span>
+                    <span>@L["userOptions.shellShortcuts"]</span>
                     <button type="button" class="btn btn-secondary btn-sm ms-2" @onclick="ShowShortcutHelp">
                         <span class="oi oi-question-mark pointer"></span>
                     </button>
@@ -82,7 +82,7 @@
             </div>
 
             <div class="form-group">
-                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <button type="submit" class="btn btn-primary">@L["common.save"]</button>
             </div>
         </EditForm>
     </div>
@@ -123,9 +123,9 @@
 
         DataService.UpdateUserOptions(UserName, _options);
 
-        _alertMessage = "Options enregistrées.";
+        _alertMessage = L["userOptions.saved"];
 
-        ToastService.ShowToast("Options enregistrées.");
+        ToastService.ShowToast(_alertMessage);
 
         return Task.CompletedTask;
     }
@@ -137,9 +137,6 @@
 
     private void ShowShortcutHelp()
     {
-        var modalText = "Ces raccourcis changent de shell dans le terminal de l'accueil : " +
-            "tapez-en un pour passer au mode correspondant (PowerShell Core, Bash, etc.).";
-
-        ModalService.ShowModal("Raccourcis de shell", new[] { modalText });
+        ModalService.ShowModal(L["userOptions.shellShortcuts"], [L["userOptions.shellShortcutsHelp"]]);
     }
 }

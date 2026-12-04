@@ -5,44 +5,44 @@
 
 <AlertBanner Message="@_alertMessage" />
 
-<h3 class="mt-3">Serveur</h3>
+<h3 class="mt-3">@L["serverConfig.title"]</h3>
 
 <div class="device-counters mb-4">
     <span class="counter counter-online">
-        <span class="dot"></span> Appareils en ligne <strong>@ServiceSessionCache.GetAllDevices().Count</strong>
+        <span class="dot"></span> @L["serverConfig.onlineDevices"] <strong>@ServiceSessionCache.GetAllDevices().Count</strong>
     </span>
     <span class="counter counter-outdated">
-        <span class="dot"></span> Agents obsolètes <strong>@(OutdatedDevices?.Count() ?? 0)</strong>
-        <button class="btn btn-link btn-sm p-0 ms-1" title="Voir la liste" @onclick="ShowOutdatedDevices">
+        <span class="dot"></span> @L["serverConfig.outdatedAgents"] <strong>@(OutdatedDevices?.Count() ?? 0)</strong>
+        <button class="btn btn-link btn-sm p-0 ms-1" title="@L["serverConfig.showListTitle"]" @onclick="ShowOutdatedDevices">
             <i class="oi oi-question-mark"></i>
         </button>
-        <button class="btn btn-link btn-sm p-0" type="button" title="Tout mettre à jour" @onclick="UpdateAllDevices">
+        <button class="btn btn-link btn-sm p-0" type="button" title="@L["serverConfig.updateAllTitle"]" @onclick="UpdateAllDevices">
             <span class="oi oi-reload"></span>
         </button>
     </span>
     <span class="counter">
-        <span class="dot"></span> Appareils au total <strong>@TotalDevices</strong>
+        <span class="dot"></span> @L["serverConfig.totalDevices"] <strong>@TotalDevices</strong>
     </span>
     <span class="counter">
-        <span class="dot"></span> Utilisateurs actifs <strong>@CircuitManager.Connections.Count</strong>
+        <span class="dot"></span> @L["serverConfig.activeUsers"] <strong>@CircuitManager.Connections.Count</strong>
     </span>
 </div>
 
 <div class="row">
     <div class="col-md-8">
-        <h3 class="mt-3">Administrateurs du serveur</h3>
+        <h3 class="mt-3">@L["serverConfig.admins.title"]</h3>
 
         <div class="form-group">
-            <label class="control-label">Administrateurs du serveur</label>
+            <label class="control-label">@L["serverConfig.admins.title"]</label>
             <br />
 
             <div class="small">
                 <input class="align-middle me-1" type="checkbox" @bind="_showMyOrgAdminsOnly" />
-                <span class="align-middle">Seulement mon organisation</span>
+                <span class="align-middle">@L["serverConfig.admins.myOrgOnly"]</span>
             </div>
             <div class="small">
                 <input class="align-middle me-1" type="checkbox" @bind="_showAdminsOnly" />
-                <span class="align-middle">Seulement les administrateurs actuels</span>
+                <span class="align-middle">@L["serverConfig.admins.currentOnly"]</span>
             </div>
 
             <br />
@@ -64,13 +64,13 @@
         <EditForm Model="Input" OnValidSubmit="HandleValidSubmit" autocomplete="off">
             <DataAnnotationsValidator />
 
-            <h3 class="mt-3">Paramètres de l'application</h3>
+            <h3 class="mt-3">@L["serverConfig.settings.title"]</h3>
 
             <ValidationSummary Model="Input" />
 
 
             <div class="form-group">
-                <label class="control-label">Appareils bannis</label>
+                <label class="control-label">@L["serverConfig.settings.bannedDevices"]</label>
                 <br />
                 <select size="4" class="form-control" @bind="_bannedDeviceSelected">
                     @foreach (var bannedDevice in Input.BannedDevices)
@@ -80,55 +80,55 @@
                 </select>
 
                 <div class="text-end mb-2 mt-1">
-                    <button type="button" class="btn btn-secondary" @onclick="RemoveBannedDevice">Retirer</button>
+                    <button type="button" class="btn btn-secondary" @onclick="RemoveBannedDevice">@L["common.remove"]</button>
                 </div>
                 <div class="input-group">
-                    <input placeholder="ID, nom ou IP à bannir"
+                    <input placeholder="@L["serverConfig.settings.bannedDevicePlaceholder"]"
                            class="form-control" autocomplete="off"
                            @bind="_bannedDeviceToAdd"
                            @bind:event="oninput"
                            @onkeydown="HandleBannedDeviceKeyDown" />
-                    <button type="button" class="btn btn-secondary" @onclick="AddBannedDevice">Ajouter</button>
+                    <button type="button" class="btn btn-secondary" @onclick="AddBannedDevice">@L["common.add"]</button>
                 </div>
                 <ValidationMessage For="() => Input.BannedDevices" />
             </div>
             <div class="form-group">
-                <label class="control-label">Conservation des données (jours)</label>
+                <label class="control-label">@L["serverConfig.settings.dataRetention"]</label>
                 <br />
                 <InputNumber @bind-Value="Input.DataRetentionInDays" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.DataRetentionInDays" />
             </div>
             <div class="form-group">
-                <label>Enregistrer les sessions de contrôle à distance</label>
+                <label>@L["serverConfig.settings.recordSessions"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.EnableRemoteControlRecording" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.EnableRemoteControlRecording" />
             </div>
             <div class="form-group">
-                <label>Journal d'événements Windows</label>
+                <label>@L["serverConfig.settings.windowsEventLog"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.EnableWindowsEventLog" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.EnableWindowsEventLog" />
             </div>
             <div class="form-group">
-                <label>Imposer l'accord de l'utilisateur</label>
+                <label>@L["serverConfig.settings.enforceAttendedAccess"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.EnforceAttendedAccess" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.EnforceAttendedAccess" />
             </div>
             <div class="form-group">
-                <label>Forcer HTTPS côté client</label>
+                <label>@L["serverConfig.settings.forceClientHttps"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.ForceClientHttps" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.ForceClientHttps" />
             </div>
             <div class="form-group">
-                <label class="control-label">Proxys connus</label>
+                <label class="control-label">@L["serverConfig.settings.knownProxies"]</label>
                 <br />
                 <select class="form-control" @bind="_knownProxySelected" size="4">
                     @foreach (var proxy in Input.KnownProxies)
@@ -137,49 +137,45 @@
                     }
                 </select>
                 <div class="text-end mb-2 mt-1">
-                    <button type="button" class="btn btn-secondary" @onclick="RemoveKnownProxy">Retirer</button>
+                    <button type="button" class="btn btn-secondary" @onclick="RemoveKnownProxy">@L["common.remove"]</button>
                 </div>
                 <div class="input-group">
                     <input @bind="_knownProxyToAdd"
                            @bind:event="oninput"
-                           placeholder="Ajouter un proxy connu"
+                           placeholder="@L["serverConfig.settings.knownProxyPlaceholder"]"
                            class="form-control"
                            autocomplete="off"
                            @onkeydown="HandleKnownProxyKeyDown" />
 
-                    <button type="button" class="btn btn-secondary" @onclick="AddKnownProxy">Ajouter</button>
+                    <button type="button" class="btn btn-secondary" @onclick="AddKnownProxy">@L["common.add"]</button>
                 </div>
                 <ValidationMessage For="() => Input.KnownProxies" />
             </div>
             <div class="form-group">
-                <label class="control-label">Nombre maximal d'organisations</label>
+                <label class="control-label">@L["serverConfig.settings.maxOrganizations"]</label>
                 <br />
                 <InputNumber @bind-Value="Input.MaxOrganizationCount" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.MaxOrganizationCount" />
             </div>
             <div class="form-group">
-                <label class="control-label">Mises à jour simultanées maximum</label>
+                <label class="control-label">@L["serverConfig.settings.maxConcurrentUpdates"]</label>
                 <br />
                 <InputNumber @bind-Value="Input.MaxConcurrentUpdates" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.MaxConcurrentUpdates" />
             </div>
             <div class="form-group">
-                <label class="control-label">Message du jour</label>
+                <label class="control-label">@L["serverConfig.settings.messageOfTheDay"]</label>
                 <br />
                 <InputText @bind-Value="Input.MessageOfTheDay" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.MessageOfTheDay" />
             </div>
             <div class="form-group">
-                <label class="control-label">URL publique</label>
+                <label class="control-label">@L["serverConfig.settings.publicUrl"]</label>
                 <div class="small text-muted">
-                    Adresse du serveur vue par les utilisateurs (par exemple https://amarre.example),
-                    utilisée pour les liens des e-mails (mot de passe oublié, confirmation d'adresse)
-                    et inscrite dans le client portable téléchargé depuis la page de déploiement.
-                    Vide : les liens reprennent l'adresse de la requête, que le navigateur ou un client
-                    malveillant peut choisir. Sans effet sur les agents.
+                    @L["serverConfig.settings.publicUrlHelp"]
                 </div>
                 <br />
                 <InputText @bind-Value="Input.PublicUrl" class="form-control" autocomplete="off" placeholder="https://amarre.example" />
@@ -187,76 +183,74 @@
                 <ValidationMessage For="() => Input.PublicUrl" />
             </div>
             <div class="form-group">
-                <label>Rediriger vers HTTPS</label>
+                <label>@L["serverConfig.settings.redirectToHttps"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.RedirectToHttps" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.RedirectToHttps" />
             </div>
             <div class="form-group">
-                <label>Prévenir l'utilisateur du contrôle à distance</label>
+                <label>@L["serverConfig.settings.remoteControlNotifyUser"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.RemoteControlNotifyUser" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.RemoteControlNotifyUser" />
             </div>
             <div class="form-group">
-                <label>Exiger la connexion sur la page de contrôle à distance</label>
+                <label>@L["serverConfig.settings.remoteControlRequiresAuth"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.RemoteControlRequiresAuthentication" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.RemoteControlRequiresAuthentication" />
             </div>
             <div class="form-group">
-                <label>Exiger la double authentification</label>
+                <label>@L["serverConfig.settings.require2fa"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.Require2FA" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.Require2FA" />
             </div>
             <div class="form-group">
-                <label>Exiger le secret d'enrôlement pour les nouveaux postes</label>
+                <label>@L["serverConfig.settings.requireEnrollmentSecret"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.RequireEnrollmentSecret" autocomplete="off" />
                 <small class="form-text text-muted d-block">
-                    Un poste inconnu doit présenter le secret d'enrôlement de son organisation (page Déploiement).
-                    N'activez qu'après avoir recoupé vos installeurs et déploiements GPO pour porter le secret,
-                    sinon les nouveaux postes sont refusés. Les postes déjà enrôlés ne sont pas concernés.
+                    @L["serverConfig.settings.requireEnrollmentSecretHelp"]
                 </small>
                 <ValidationMessage For="() => Input.RequireEnrollmentSecret" />
             </div>
             <div class="form-group">
-                <label class="control-label">SMTP : nom d'expéditeur</label>
+                <label class="control-label">@L["serverConfig.settings.smtpDisplayName"]</label>
                 <br />
                 <InputText @bind-Value="Input.SmtpDisplayName" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.SmtpDisplayName" />
             </div>
             <div class="form-group">
-                <label class="control-label">SMTP : adresse d'expédition</label>
+                <label class="control-label">@L["serverConfig.settings.smtpEmail"]</label>
                 <br />
                 <InputText type="email" @bind-Value="Input.SmtpEmail" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.SmtpEmail" />
             </div>
             <div class="form-group">
-                <label class="control-label">SMTP : serveur</label>
+                <label class="control-label">@L["serverConfig.settings.smtpHost"]</label>
                 <br />
                 <InputText @bind-Value="Input.SmtpHost" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.SmtpHost" />
             </div>
             <div class="form-group">
-                <label class="control-label">SMTP : port</label>
+                <label class="control-label">@L["serverConfig.settings.smtpPort"]</label>
                 <br />
                 <InputNumber @bind-Value="Input.SmtpPort" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.SmtpPort" />
             </div>
             <div class="form-group">
-                <label class="control-label">SMTP : vérifier la révocation du certificat</label>
+                <label class="control-label">@L["serverConfig.settings.smtpCheckRevocation"]</label>
                 <div class="small text-muted">
-                    À désactiver parfois avec les certificats Let's Encrypt.
+                    @L["serverConfig.settings.smtpCheckRevocationHelp"]
                 </div>
                 <br />
                 <InputCheckbox @bind-Value="Input.SmtpCheckCertificateRevocation" autocomplete="off" />
@@ -264,36 +258,36 @@
                 <ValidationMessage For="() => Input.SmtpCheckCertificateRevocation" />
             </div>
             <div class="form-group">
-                <label class="control-label">SMTP : domaine local</label>
+                <label class="control-label">@L["serverConfig.settings.smtpLocalDomain"]</label>
                 <br />
                 <InputText @bind-Value="Input.SmtpLocalDomain" class="form-control" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.SmtpLocalDomain" />
             </div>
             <div class="form-group">
-                <label class="control-label">SMTP : identifiant</label>
+                <label class="control-label">@L["serverConfig.settings.smtpUserName"]</label>
                 <br />
                 <InputText @bind-Value="Input.SmtpUserName" class="form-control" autocomplete="new-password" />
                 <br />
                 <ValidationMessage For="() => Input.SmtpUserName" />
             </div>
             <div class="form-group">
-                <label class="control-label">SMTP : mot de passe</label>
+                <label class="control-label">@L["serverConfig.settings.smtpPassword"]</label>
                 <br />
                 <InputText type="password" @bind-Value="Input.SmtpPassword" class="form-control" autocomplete="new-password" />
                 <br />
                 <ValidationMessage For="() => Input.SmtpPassword" />
             </div>
             <div class="form-group text-end">
-                <button id="sendTestEmailButton" type="button" class="btn btn-secondary" @onclick="SaveAndTestSmtpSettings">Tester</button>
+                <button id="sendTestEmailButton" type="button" class="btn btn-secondary" @onclick="SaveAndTestSmtpSettings">@L["serverConfig.settings.smtpTest"]</button>
             </div>
             <div class="form-group">
-                <label class="control-label">Thème</label>
+                <label class="control-label">@L["serverConfig.settings.theme"]</label>
                 <br />
                 <select class="form-control" @bind="Input.Theme">
                     @foreach (var theme in Enum.GetValues<Theme>())
                     {
-                        <option @key="theme" value="@theme">@(theme == Theme.Dark ? "Sombre" : "Clair")</option>
+                        <option @key="theme" value="@theme">@L.EnumValue(theme)</option>
                     }
 
                 </select>
@@ -301,7 +295,7 @@
                 <ValidationMessage For="() => Input.Theme" />
             </div>
             <div class="form-group">
-                <label class="control-label">Origines CORS de confiance</label>
+                <label class="control-label">@L["serverConfig.settings.trustedCorsOrigins"]</label>
                 <br />
                 <select class="form-control" @bind="_trustedCorsOriginSelected" size="4">
                     @foreach (var origin in Input.TrustedCorsOrigins)
@@ -311,22 +305,22 @@
                 </select>
 
                 <div class="text-end mb-2 mt-1">
-                    <button type="button" class="btn btn-secondary" @onclick="RemoveTrustedCorsOrigin">Retirer</button>
+                    <button type="button" class="btn btn-secondary" @onclick="RemoveTrustedCorsOrigin">@L["common.remove"]</button>
                 </div>
                 <div class="input-group">
-                    <input placeholder="Ajouter une URL de confiance"
+                    <input placeholder="@L["serverConfig.settings.trustedCorsPlaceholder"]"
                            class="form-control"
                            autocomplete="off"
                            @bind="_trustedCorsOriginToAdd"
                            @bind:event="oninput"
                            @onkeydown="HandleTrustedCorsKeyDown" />
 
-                    <button id="trustedCorsAddButton" type="button" class="btn btn-secondary" @onclick="AddTrustedCorsOrigin">Ajouter</button>
+                    <button id="trustedCorsAddButton" type="button" class="btn btn-secondary" @onclick="AddTrustedCorsOrigin">@L["common.add"]</button>
                 </div>
                 <ValidationMessage For="() => Input.TrustedCorsOrigins" />
             </div>
             <div class="form-group">
-                <label>Activer HSTS</label>
+                <label>@L["serverConfig.settings.useHsts"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.UseHsts" autocomplete="off" />
                 <br />
@@ -334,14 +328,14 @@
             </div>
 
             <div class="form-group">
-                <label>Journaliser les requêtes HTTP</label>
+                <label>@L["serverConfig.settings.httpLogging"]</label>
                 <br />
                 <InputCheckbox @bind-Value="Input.UseHttpLogging" autocomplete="off" />
                 <br />
                 <ValidationMessage For="() => Input.UseHttpLogging" />
             </div>
 
-            <button id="saveButton" type="button" class="btn btn-lg btn-primary" @onclick="Save">Enregistrer</button>
+            <button id="saveButton" type="button" class="btn btn-lg btn-primary" @onclick="Save">@L["common.save"]</button>
         </EditForm>
     </div>
 </div>

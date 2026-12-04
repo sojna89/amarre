@@ -19,14 +19,14 @@
     </Authorized>
     <NotAuthorized>
         <div class="container mt-5">
-            <h3>Double authentification obligatoire</h3>
+            <h3>@L["layout.twoFactor.title"]</h3>
 
             <hr />
             <div class="row">
                 <div class="col-sm-12">
-                    <p>La double authentification est obligatoire. Configurez votre application d'authentification avec le bouton ci-dessous.</p>
+                    <p>@L["layout.twoFactor.message"]</p>
                     <p>
-                        <button class="btn btn-primary" @onclick="NavigateToTwoFactor">Activer la double authentification</button>
+                        <button class="btn btn-primary" @onclick="NavigateToTwoFactor">@L["layout.twoFactor.enable"]</button>
                     </p>
                 </div>
             </div>
@@ -36,8 +36,8 @@
 </AuthorizeView>
 
 <div id="blazor-error-ui">
-    Une erreur inattendue s'est produite.
-    <a href="" class="reload">Recharger</a>
+    @L["layout.unexpectedError"]
+    <a href="" class="reload">@L["layout.reload"]</a>
     <a class="dismiss">🗙</a>
 </div>
 

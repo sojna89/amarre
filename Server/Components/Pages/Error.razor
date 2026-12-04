@@ -2,27 +2,24 @@
 @using System.Diagnostics
 @using Microsoft.AspNetCore.Http
 
-<PageTitle>Erreur</PageTitle>
+<PageTitle>@L["error.pageTitle"]</PageTitle>
 
-<h1 class="text-danger">Erreur.</h1>
-<h2 class="text-danger">Une erreur s'est produite pendant le traitement de la requête.</h2>
+<h1 class="text-danger">@L["error.title"]</h1>
+<h2 class="text-danger">@L["error.message"]</h2>
 
 @if (ShowRequestId)
 {
     <p>
-        <strong>ID de la requête :</strong> <code>@RequestId</code>
+        <strong>@L.Label("error.requestId")</strong> <code>@RequestId</code>
     </p>
 }
 
-<h3>Mode développement</h3>
+<h3>@L["error.devMode.title"]</h3>
 <p>
-    L'environnement <strong>Development</strong> affiche le détail de l'erreur.
+    @L.Html("error.devMode.description")
 </p>
 <p>
-    <strong>Ne l'activez pas sur un serveur en production.</strong>
-    Il peut exposer des informations sensibles aux utilisateurs.
-    Pour déboguer en local, définissez la variable d'environnement <strong>ASPNETCORE_ENVIRONMENT</strong> à <strong>Development</strong>
-    puis redémarrez l'application.
+    @L.Html("error.devMode.warning")
 </p>
 
 @code {

@@ -3,35 +3,35 @@
 @inject AuthenticationStateProvider AuthProvider
 @inject IToastService Toasts
 
-<h3>Invitation</h3>
+<h3>@L["invite.title"]</h3>
 <hr />
 
 <div class="row">
     <div class="col-sm-12">
         @if (_joinSuccessful)
         {
-            <h5>C'est fait.</h5>
+            <h5>@L["invite.done"]</h5>
             <p class="text-muted">
-                Vous avez rejoint l'organisation.
+                @L["invite.joined"]
             </p>
         }
         else if (string.IsNullOrWhiteSpace(InviteId))
         {
             <div>
-                <strong class="text-danger">L'ID de l'invitation manque dans la requête.</strong>
+                <strong class="text-danger">@L["invite.missingId"]</strong>
             </div>
         }
         else
         {
             <div>
                 <div>
-                    <strong class="text-danger">ATTENTION : </strong>
-                    <p class="text-danger">Vous allez quitter votre organisation actuelle et perdre l'accès à ses agents, sauf si quelqu'un vous y réinvite.</p>
-                    <p>Quitter votre organisation actuelle pour rejoindre celle-ci ?</p>
+                    <strong class="text-danger">@L.Label("invite.warning") </strong>
+                    <p class="text-danger">@L["invite.leaveWarning"]</p>
+                    <p>@L["invite.confirmQuestion"]</p>
                 </div>
                 <div class="form-group">
-                    <button type="button" class="btn btn-secondary me-3" onclick="location.assign(location.origin)">Annuler</button>
-                    <button type="button" class="btn btn-danger" @onclick="Confirm">Confirmer</button>
+                    <button type="button" class="btn btn-secondary me-3" onclick="location.assign(location.origin)">@L["common.cancel"]</button>
+                    <button type="button" class="btn btn-danger" @onclick="Confirm">@L["common.confirm"]</button>
                 </div>
             </div>
         }
@@ -49,14 +49,14 @@
     {
         if (string.IsNullOrWhiteSpace(InviteId))
         {
-            Toasts.ShowToast2("L'ID de l'invitation manque dans la requête.", ToastType.Error);
+            Toasts.ShowToast2(L["invite.missingId"], ToastType.Error);
             return;
         }
 
         var state = await AuthProvider.GetAuthenticationStateAsync();
         if (state.User.Identity is not { IsAuthenticated: true } identity)
         {
-            Toasts.ShowToast2("Connectez-vous pour rejoindre une organisation.", ToastType.Error);
+            Toasts.ShowToast2(L["invite.loginRequired"], ToastType.Error);
             return;
         }
 

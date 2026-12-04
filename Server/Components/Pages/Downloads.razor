@@ -12,32 +12,32 @@
 @if (_isAuthenticated)
 {
     <div class="alert alert-info">
-        Voir la page <a href="/deploy">Déploiement</a> pour un script prêt à copier-coller.
+        @L.Html("downloads.deployHint")
     </div>
 }
 
 
 <div class="row mb-3">
-    <h4>Clients d'assistance instantanée (portables)</h4>
+    <h4>@L["downloads.instant.title"]</h4>
     <p class="text-muted col-sm-12 mb-2">
-        Partage d'écran immédiat, sans compte.
+        @L["downloads.instant.description"]
     </p>
     <div class="col-sm-6 mb-3">
-        <strong>Windows (64 bits)</strong>
+        <strong>@L["downloads.platform.windows64"]</strong>
         <p>
-            <a target="_blank" href="/api/ClientDownloads/Desktop/WindowsDesktop-x64/@_organizationId">Windows EXE</a>
+            <a target="_blank" href="/api/ClientDownloads/Desktop/WindowsDesktop-x64/@_organizationId">@L["downloads.windowsExe"]</a>
         </p>
     </div>
     <div class="col-sm-6">
-        <strong>Windows (32 bits)</strong>
+        <strong>@L["downloads.platform.windows32"]</strong>
         <p>
-            <a target="_blank" href="/api/ClientDownloads/Desktop/WindowsDesktop-x86/@_organizationId">Windows EXE</a>
+            <a target="_blank" href="/api/ClientDownloads/Desktop/WindowsDesktop-x86/@_organizationId">@L["downloads.windowsExe"]</a>
         </p>
     </div>
     <div class="col-sm-6 mb-3">
-        <strong>Linux 64 bits</strong>
+        <strong>@L["downloads.platform.linux64"]</strong>
         <p>
-            <a target="_blank" href="/api/ClientDownloads/Desktop/UbuntuDesktop/@_organizationId">Exécutable Ubuntu</a>
+            <a target="_blank" href="/api/ClientDownloads/Desktop/UbuntuDesktop/@_organizationId">@L["downloads.ubuntuExe"]</a>
         </p>
     </div>
     @*<div class="col-sm-6 mb-3">
@@ -54,33 +54,33 @@
 
 
 <div class="row">
-    <h4>Agents résidents</h4>
+    <h4>@L["downloads.agents.title"]</h4>
 
     <p class="text-muted col-sm-12 mb-2">
-        Agents installés en arrière-plan : accès sans surveillance et scripts à distance.
+        @L["downloads.agents.description"]
     </p>
 
     @if (!_isAuthenticated)
     {
         <div class="col-sm-6 mb-3">
-            <h6>Connectez-vous pour télécharger.</h6>
+            <h6>@L["downloads.agents.loginRequired"]</h6>
         </div>
 
     }
     else
     {
         <div class="col-sm-6 mb-3">
-            <strong>Windows 10 / 11 (64 et 32 bits)</strong>
+            <strong>@L["downloads.platform.windowsAll"]</strong>
             <p>
-                <a target="_blank" href="/API/ClientDownloads/WindowsInstaller/@_organizationId">Installeur PowerShell Windows</a>
+                <a target="_blank" href="/API/ClientDownloads/WindowsInstaller/@_organizationId">@L["downloads.windowsInstaller"]</a>
                 <br />
-                <a target="_blank" href="/Content/Remotely-Win-x64.zip">Windows x64 : fichiers seuls</a>
+                <a target="_blank" href="/Content/Remotely-Win-x64.zip">@L["downloads.filesOnly", new { platform = "Windows x64" }]</a>
                 <br />
-                <a target="_blank" href="/Content/Remotely-Win-x86.zip">Windows x86 : fichiers seuls</a>
+                <a target="_blank" href="/Content/Remotely-Win-x86.zip">@L["downloads.filesOnly", new { platform = "Windows x86" }]</a>
             </p>
 
             <p>
-                <div class="small">Exemple d'installation silencieuse :</div>
+                <div class="small">@L.Label("downloads.example.silentInstall")</div>
 
                 <code class="label label-default small">
                     powershell.exe -ExecutionPolicy Bypass -File {path}\Install-Remotely.ps1
@@ -91,12 +91,12 @@
                 </code>
             </p>
             <p>
-                <div class="small">Exemple de désinstallation silencieuse :</div>
+                <div class="small">@L.Label("downloads.example.silentUninstall")</div>
 
                 <code class="label label-default small">powershell.exe -ExecutionPolicy Bypass -File Install-Remotely.ps1 -Uninstall -Quiet</code>
             </p>
             <p>
-                <div class="small">Exemple d'installation locale (paquet déjà copié sur le poste) :</div>
+                <div class="small">@L.Label("downloads.example.localInstallPackage")</div>
 
                 <code class="label label-default small">
                     powershell.exe -ExecutionPolicy Bypass -File {path}\Install-Remotely.ps1
@@ -108,56 +108,56 @@
                 </code>
             </p>
             <p>
-                <div class="small">Options : -ServerUrl, -OrganizationId (obligatoires si le script n'a pas été téléchargé depuis ce serveur), -EnrollmentSecret, -Path, -Uninstall, -Quiet. Déploiement par GPO : voir le guide, section 6.2.</div>
-                <div class="small">L'alias et le groupe d'un nouveau poste se règlent depuis la console (le serveur n'accepte plus de les recevoir d'un installeur sans authentification).</div>
+                <div class="small">@L["downloads.windowsOptions"]</div>
+                <div class="small">@L["downloads.aliasNote"]</div>
             </p>
         </div>
 
         <div class="col-sm-6 mb-3">
-            <strong>Linux 64 bits</strong>
+            <strong>@L["downloads.platform.linux64"]</strong>
             <p>
-                <a target="_blank" href="/API/ClientDownloads/UbuntuInstaller-x64/@_organizationId">Ubuntu x64 : installeur Bash</a>
+                <a target="_blank" href="/API/ClientDownloads/UbuntuInstaller-x64/@_organizationId">@L["downloads.bashInstaller", new { platform = "Ubuntu x64" }]</a>
                 <br />
-                <a target="_blank" href="/API/ClientDownloads/ManjaroInstaller-x64/@_organizationId">Manjaro x64 : installeur Bash</a>
+                <a target="_blank" href="/API/ClientDownloads/ManjaroInstaller-x64/@_organizationId">@L["downloads.bashInstaller", new { platform = "Manjaro x64" }]</a>
                 <br />
-                <a target="_blank" href="/Content/Remotely-Linux.zip">Linux x64 : fichiers seuls</a>
+                <a target="_blank" href="/Content/Remotely-Linux.zip">@L["downloads.filesOnly", new { platform = "Linux x64" }]</a>
             </p>
             <p>
-                <div class="small">Exemple d'installation :</div>
+                <div class="small">@L.Label("downloads.example.install")</div>
 
                 <code class="label label-default small">sudo [path]/Install-Ubuntu-x64.sh</code>
             </p>
             <p>
-                <div class="small">Exemple d'installation locale :</div>
+                <div class="small">@L.Label("downloads.example.localInstall")</div>
 
                 <code class="label label-default small">sudo [path]/Install-Ubuntu-x64.sh --path [path]/Remotely-Linux.zip</code>
             </p>
             <p>
-                <div class="small">Désinstallation :</div>
+                <div class="small">@L.Label("downloads.example.uninstall")</div>
 
                 <code class="label label-default small">sudo [path]/Install-Ubuntu-x64.sh --uninstall</code>
             </p>
         </div>
 
         <div class="col-sm-6 mb-3">
-            <strong>Linux ARM64 (Raspberry Pi…)</strong>
+            <strong>@L["deploy.platform.linuxArm64"]</strong>
             <p>
-                <a target="_blank" href="/API/ClientDownloads/LinuxArm64Installer/@_organizationId">Installeur Bash Linux ARM64</a>
+                <a target="_blank" href="/API/ClientDownloads/LinuxArm64Installer/@_organizationId">@L["downloads.bashInstaller", new { platform = "Linux ARM64" }]</a>
                 <br />
-                <a target="_blank" href="/Content/Remotely-Linux-arm64.zip">Fichiers Linux ARM64 seuls</a>
+                <a target="_blank" href="/Content/Remotely-Linux-arm64.zip">@L["downloads.filesOnly", new { platform = "Linux ARM64" }]</a>
             </p>
             <p>
-                <div class="small">Exemple d'installation :</div>
+                <div class="small">@L.Label("downloads.example.install")</div>
 
                 <code class="label label-default small">sudo [path]/Install-Linux-arm64.sh</code>
             </p>
             <p>
-                <div class="small">Exemple d'installation locale :</div>
+                <div class="small">@L.Label("downloads.example.localInstall")</div>
 
                 <code class="label label-default small">sudo [path]/Install-Linux-arm64.sh --path [path]/Remotely-Linux-arm64.zip</code>
             </p>
             <p>
-                <div class="small">Désinstallation :</div>
+                <div class="small">@L.Label("downloads.example.uninstall")</div>
 
                 <code class="label label-default small">sudo [path]/Install-Linux-arm64.sh --uninstall</code>
             </p>
@@ -166,23 +166,23 @@
         <div class="col-sm-6 mb-3">
             <strong>macOS x64 (10.12 - 10.15)</strong>
             <p>
-                <a target="_blank" href="/API/ClientDownloads/MacOSInstaller-x64/@_organizationId">macOS x64 : installeur Bash</a>
+                <a target="_blank" href="/API/ClientDownloads/MacOSInstaller-x64/@_organizationId">@L["downloads.bashInstaller", new { platform = "macOS x64" }]</a>
                 <br />
-                <a target="_blank" href="/Content/Remotely-MacOS-x64.zip">macOS x64 : fichiers seuls</a>
+                <a target="_blank" href="/Content/Remotely-MacOS-x64.zip">@L["downloads.filesOnly", new { platform = "macOS x64" }]</a>
             </p>
 
             <p>
-                <div class="small">Exemple d'installation :</div>
+                <div class="small">@L.Label("downloads.example.install")</div>
 
                 <code class="label label-default small">sudo [path]/Install-MacOS-x64.sh</code>
             </p>
             <p>
-                <div class="small">Exemple d'installation locale :</div>
+                <div class="small">@L.Label("downloads.example.localInstall")</div>
 
                 <code class="label label-default small">sudo [path]/Install-MacOS-x64.sh --path [path]/Remotely-MacOS-x64.zip</code>
             </p>
             <p>
-                <div class="small">Exemple de désinstallation :</div>
+                <div class="small">@L.Label("downloads.example.uninstallExample")</div>
 
                 <code class="label label-default small">sudo [path]/Install-MacOS-x64.sh --uninstall</code>
             </p>
@@ -191,23 +191,23 @@
         <div class="col-sm-6 mb-3">
             <strong>macOS arm64</strong>
             <p>
-                <a target="_blank" href="/API/ClientDownloads/MacOSInstaller-arm64/@_organizationId">macOS arm64 : installeur Bash</a>
+                <a target="_blank" href="/API/ClientDownloads/MacOSInstaller-arm64/@_organizationId">@L["downloads.bashInstaller", new { platform = "macOS arm64" }]</a>
                 <br />
-                <a target="_blank" href="/Content/Remotely-MacOS-arm64.zip">macOS arm64 : fichiers seuls</a>
+                <a target="_blank" href="/Content/Remotely-MacOS-arm64.zip">@L["downloads.filesOnly", new { platform = "macOS arm64" }]</a>
             </p>
 
             <p>
-                <div class="small">Exemple d'installation :</div>
+                <div class="small">@L.Label("downloads.example.install")</div>
 
                 <code class="label label-default small">sudo [path]/Install-MacOS-arm64.sh</code>
             </p>
             <p>
-                <div class="small">Exemple d'installation locale :</div>
+                <div class="small">@L.Label("downloads.example.localInstall")</div>
 
                 <code class="label label-default small">sudo [path]/Install-MacOS-arm64.sh --path [path]/Remotely-MacOS-arm64.zip</code>
             </p>
             <p>
-                <div class="small">Exemple de désinstallation :</div>
+                <div class="small">@L.Label("downloads.example.uninstallExample")</div>
 
                 <code class="label label-default small">sudo [path]/Install-MacOS-arm64.sh --uninstall</code>
             </p>

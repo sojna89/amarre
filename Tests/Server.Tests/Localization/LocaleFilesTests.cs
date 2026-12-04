@@ -157,6 +157,7 @@ public partial class LocaleFilesTests
 
     [TestMethod]
     [DataRow(typeof(RepeatInterval))]
+    [DataRow(typeof(Theme))]
     public void DisplayedEnums_HaveKeys(Type enumType)
     {
         // Valeurs affichées par L.EnumValue(…) : clé enum.<Type>.<Valeur>.
@@ -205,8 +206,8 @@ public partial class LocaleFilesTests
         return values;
     }
 
-    // L["clé"], L["clé", …], L.Label("clé") (C#, Razor) et t("clé") (viewer TypeScript).
-    [GeneratedRegex("""\b(?:L|Localizer)(?:\[|\.Label\()\s*"([^"]+)"\s*[,\])]""")]
+    // L["clé"], L["clé", …], L.Label("clé"), L.Html("clé") (C#, Razor) et t("clé") (viewer TypeScript).
+    [GeneratedRegex("""\b(?:L|Localizer)(?:\[|\.Label\(|\.Html\()\s*"([^"]+)"\s*[,\])]""")]
     private static partial Regex CSharpKeyRegex();
 
     [GeneratedRegex("""\bt\(\s*["']([^"']+)["']""")]

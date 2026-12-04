@@ -8,6 +8,7 @@ using Remotely.Server.Services;
 using Remotely.Shared.Entities;
 using Remotely.Shared.Interfaces;
 using System.Net;
+using Remotely.Server.Services.Localization;
 
 namespace Remotely.Server.Components.Pages;
 
@@ -111,7 +112,7 @@ public partial class ServerConfig : AuthComponentBase
         }
         else
         {
-            ToastService.ShowToast2("Adresse IP invalide.", Enums.ToastType.Warning);
+            ToastService.ShowToast2(L["serverConfig.toast.invalidIp"], Enums.ToastType.Warning);
         }
 
         _knownProxyToAdd = string.Empty;
@@ -211,7 +212,7 @@ public partial class ServerConfig : AuthComponentBase
         
         await DataService.SaveSettings(Input);
 
-        ToastService.ShowToast("Configuration enregistrée.");
+        ToastService.ShowToast(L["serverConfig.toast.saved"]);
     }
 
     private async Task SaveAndTestSmtpSettings()
@@ -222,20 +223,20 @@ public partial class ServerConfig : AuthComponentBase
 
         if (string.IsNullOrWhiteSpace(User.Email))
         {
-            ToastService.ShowToast2("Votre adresse e-mail n'est pas renseignée.", Enums.ToastType.Warning);
+            ToastService.ShowToast2(L["serverConfig.toast.noEmail"], Enums.ToastType.Warning);
             return;
         }
 
-        var success = await EmailSender.SendEmailAsync(User.Email, "Amarre : e-mail de test", "Les paramètres SMTP fonctionnent.", User.OrganizationID);
+        var success = await EmailSender.SendEmailAsync(User.Email, L["serverConfig.testEmail.subject"], L["serverConfig.testEmail.body"], User.OrganizationID);
         if (success)
         {
-            ToastService.ShowToast($"E-mail de test envoyé à {User.Email}. Vérifiez la boîte de réception (ou les indésirables).");
-            _alertMessage = $"E-mail de test envoyé à {User.Email}. Vérifiez la boîte de réception (ou les indésirables).";
+            _alertMessage = L["serverConfig.testEmail.sent", new { email = User.Email }];
+            ToastService.ShowToast(_alertMessage);
         }
         else
         {
-            ToastService.ShowToast("Échec de l'envoi. Détails dans les journaux du serveur.", classString: "bg-danger");
-            _alertMessage = "Échec de l'envoi. Détails dans les journaux du serveur.";
+            _alertMessage = L["serverConfig.testEmail.failed"];
+            ToastService.ShowToast(_alertMessage, classString: "bg-danger");
         }
     }
 
@@ -249,7 +250,7 @@ public partial class ServerConfig : AuthComponentBase
         EnsureUserSet();
 
         DataService.SetIsServerAdmin(user.Id, isAdmin, User.Id);
-        ToastService.ShowToast("Administrateurs du serveur mis à jour.");
+        ToastService.ShowToast(L["serverConfig.toast.adminsUpdated"]);
     }
 
     private void ShowOutdatedDevices()
@@ -260,15 +261,15 @@ public partial class ServerConfig : AuthComponentBase
                 .GetDevices(OutdatedDevices)
                 .Select(x => $"{x.DeviceName}");
 
-            var body = (new[] { "Agents obsolètes :" })
+            var body = (new string[] { L.Label("serverConfig.outdatedAgents") })
                 .Concat(outdatedDeviceNames)
                 .ToArray();
 
-            ModalService.ShowModal("Agents obsolètes", body);
+            ModalService.ShowModal(L["serverConfig.outdatedAgents"], body);
         }
         else
         {
-            ModalService.ShowModal("Agents obsolètes", new[] { "Aucun agent obsolète en ligne." });
+            ModalService.ShowModal(L["serverConfig.outdatedAgents"], [L["serverConfig.noOutdatedAgents"]]);
         }
     }
 
@@ -283,13 +284,13 @@ public partial class ServerConfig : AuthComponentBase
 
         if (!OutdatedDevices.Any())
         {
-            ToastService.ShowToast("Aucun agent à mettre à jour.");
+            ToastService.ShowToast(L["serverConfig.toast.nothingToUpdate"]);
             return;
         }
 
         var agentConnections = ServiceSessionCache.GetConnectionIdsByDeviceIds(OutdatedDevices);
 
         await AgentHubContext.Clients.Clients(agentConnections).ReinstallAgent();
-        ToastService.ShowToast("Commande de mise à jour envoyée.");
+        ToastService.ShowToast(L["serverConfig.toast.updateSent"]);
     }
 }

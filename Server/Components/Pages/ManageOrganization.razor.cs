@@ -9,6 +9,7 @@ using Remotely.Shared.Entities;
 using Remotely.Shared.ViewModels;
 using System.Text;
 using System.Text.Encodings.Web;
+using Remotely.Server.Services.Localization;
 
 namespace Remotely.Server.Components.Pages;
 
@@ -80,7 +81,7 @@ public partial class ManageOrganization : AuthComponentBase
             return;
         }
 
-        ToastService.ShowToast("Groupe créé.");
+        ToastService.ShowToast(L["organization.toast.groupCreated"]);
         _deviceGroups.Add(deviceGroup);
         _newDeviceGroupName = string.Empty;
     }
@@ -105,7 +106,7 @@ public partial class ManageOrganization : AuthComponentBase
         }
 
         DataService.SetIsDefaultOrganization(_organization.ID, isDefault);
-        ToastService.ShowToast("Organisation par défaut définie.");
+        ToastService.ShowToast(L["organization.toast.defaultOrgSet"]);
     }
 
     private async Task DeleteInvite(InviteLink invite)
@@ -117,7 +118,7 @@ public partial class ManageOrganization : AuthComponentBase
             return;
         }
 
-        var result = await JsInterop.Confirm("Supprimer cette invitation ?");
+        var result = await JsInterop.Confirm(L["organization.invites.confirmDelete"]);
         if (!result)
         {
             return;
@@ -125,7 +126,7 @@ public partial class ManageOrganization : AuthComponentBase
 
         await DataService.DeleteInvite(User.OrganizationID, invite.ID);
         _invites.RemoveAll(x => x.ID == invite.ID);
-        ToastService.ShowToast("Invitation supprimée.");
+        ToastService.ShowToast(L["organization.toast.inviteDeleted"]);
     }
 
     private async Task DeleteSelectedDeviceGroup()
@@ -146,12 +147,12 @@ public partial class ManageOrganization : AuthComponentBase
         if (selectedGroup?.IsDefault == true)
         {
             ToastService.ShowToast(
-                $"« {selectedGroup.Name} » est le groupe par défaut : il ne peut pas être supprimé.",
+                L["organization.groups.cannotDeleteDefault", new { name = selectedGroup.Name }],
                 classString: "bg-warning");
             return;
         }
 
-        var result = await JsInterop.Confirm("Supprimer ce groupe ?");
+        var result = await JsInterop.Confirm(L["organization.groups.confirmDelete"]);
         if (!result)
         {
             return;
@@ -188,7 +189,7 @@ public partial class ManageOrganization : AuthComponentBase
             return;
         }
 
-        var result = await JsInterop.Confirm("Supprimer cet utilisateur ?");
+        var result = await JsInterop.Confirm(L["organization.users.confirmDelete"]);
         if (!result)
         {
             return;
@@ -196,7 +197,7 @@ public partial class ManageOrganization : AuthComponentBase
 
         await DataService.DeleteUser(User.OrganizationID, user.Id);
         _orgUsers.RemoveAll(x => x.Id == user.Id);
-        ToastService.ShowToast("Utilisateur supprimé.");
+        ToastService.ShowToast(L["organization.toast.userDeleted"]);
     }
 
     private async Task EditDeviceGroups(RemotelyUser user)
@@ -210,7 +211,7 @@ public partial class ManageOrganization : AuthComponentBase
             builder.AddAttribute(2, EditDeviceGroup.DeviceGroupsPropName, deviceGroups);
             builder.CloseComponent();
         }
-        await ModalService.ShowModal("Groupes d'appareils", editDeviceGroupsModal);
+        await ModalService.ShowModal(L["organization.groups.title"], editDeviceGroupsModal);
     }
 
     private async Task EvaluateInviteInputKeypress(KeyboardEventArgs args)
@@ -254,14 +255,14 @@ public partial class ManageOrganization : AuthComponentBase
 
         if (newName.Length > 25)
         {
-            ToastService.ShowToast("25 caractères maximum.",
+            ToastService.ShowToast(L["organization.toast.nameTooLong"],
                 classString: "bg-warning");
             return;
         }
 
         DataService.UpdateOrganizationName(_organization.ID, newName);
         _organization.OrganizationName = newName;
-        ToastService.ShowToast("Nom de l'organisation modifié.");
+        ToastService.ShowToast(L["organization.toast.nameChanged"]);
     }
 
     private async Task RefreshData()
@@ -316,11 +317,14 @@ public partial class ManageOrganization : AuthComponentBase
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
         var resetUrl = $"{NavManager.BaseUri}Account/ResetPassword?code={code}";
 
-        await ModalService.ShowModal("Réinitialisation du mot de passe", builder =>
+        static string E(string value) => HtmlEncoder.Default.Encode(value);
+        var linkLabel = L.Label("organization.resetPassword.link");
+        var help = L["organization.resetPassword.help"].Value;
+        await ModalService.ShowModal(L["organization.resetPassword.title"], builder =>
         {
-            builder.AddMarkupContent(0, $@"<div class=""mb-3"">Lien de réinitialisation :</div>
+            builder.AddMarkupContent(0, $@"<div class=""mb-3"">{E(linkLabel)}</div>
                     <input readonly value=""{resetUrl}"" class=""form-control"" /> 
-                    <div class=""mt-3"">Transmettez ce lien à l'utilisateur. Il doit être complètement déconnecté pour qu'il fonctionne.</div>");
+                    <div class=""mt-3"">{E(help)}</div>");
         });
     }
 
@@ -353,12 +357,12 @@ public partial class ManageOrganization : AuthComponentBase
 
                 _inviteAsAdmin = false;
                 _inviteEmail = string.Empty;
-                ToastService.ShowToast("Compte créé.");
+                ToastService.ShowToast(L["organization.toast.accountCreated"]);
                 return;
             }
             else
             {
-                ToastService.ShowToast("Échec de la création du compte.", classString: "bg-danger");
+                ToastService.ShowToast(L["organization.toast.accountCreateFailed"], classString: "bg-danger");
                 return;
             }
         }
@@ -374,23 +378,19 @@ public partial class ManageOrganization : AuthComponentBase
 
             if (!newInvite.IsSuccess)
             {
-                ToastService.ShowToast($"Échec de la création de l'invitation. {newInvite.Reason}", classString: "bg-danger");
+                ToastService.ShowToast(L["organization.toast.inviteCreateFailed", new { reason = newInvite.Reason }], classString: "bg-danger");
                 return;
             }
 
             var inviteURL = $"{NavManager.BaseUri}Invite/{newInvite.Value.ID}";
-            var emailResult = await EmailSender.SendEmailAsync(invite.InvitedUser, "Invitation à rejoindre une organisation Amarre",
+            var emailResult = await EmailSender.SendEmailAsync(invite.InvitedUser, L["organization.inviteEmail.subject"],
                     $@"<img src='{NavManager.BaseUri}images/Remotely_Logo.png'/>
                             <br><br>
-                            Bonjour,
-                            <br><br>
-                            Vous êtes invité à rejoindre une organisation dans Amarre.
-                            <br><br>
-                            Pour la rejoindre, <a href='{HtmlEncoder.Default.Encode(inviteURL)}'>cliquez ici</a>.",
+                            {L["organization.inviteEmail.body", new { url = HtmlEncoder.Default.Encode(inviteURL) }]}",
                     User.OrganizationID);
             if (emailResult)
             {
-                ToastService.ShowToast("Invitation envoyée.");
+                ToastService.ShowToast(L["organization.toast.inviteSent"]);
 
                 _inviteAsAdmin = false;
                 _inviteEmail = string.Empty;
@@ -398,7 +398,7 @@ public partial class ManageOrganization : AuthComponentBase
             }
             else
             {
-                ToastService.ShowToast("Échec de l'envoi de l'invitation.", classString: "bg-danger");
+                ToastService.ShowToast(L["organization.toast.inviteSendFailed"], classString: "bg-danger");
             }
         }
     }
@@ -423,50 +423,43 @@ public partial class ManageOrganization : AuthComponentBase
         }
 
         await DataService.ChangeUserIsAdmin(User.OrganizationID, orgUser.Id, isAdmin);
-        ToastService.ShowToast("Droits d'administrateur modifiés.");
+        ToastService.ShowToast(L["organization.toast.adminChanged"]);
     }
 
     private void ShowDefaultOrgHelp()
     {
-        ModalService.ShowModal("Organisation par défaut", new[]
-        {
-            "Réservé aux administrateurs du serveur : fait de cette organisation celle du serveur par défaut. " +
-                "Quand l'application d'assistance ne peut pas déterminer l'organisation, elle prend la personnalisation de celle-ci."
-        });
+        ModalService.ShowModal(L["organization.defaultOrg.helpTitle"],
+        [
+            L["organization.defaultOrg.help.text"],
+        ]);
     }
 
     private void ShowDeviceGroupHelp()
     {
-        ModalService.ShowModal("Groupes d'appareils", new[]
-       {
-            "Les groupes servent à restreindre les droits des utilisateurs et à filtrer les appareils " +
-            "sur l'accueil. Seuls les administrateurs et les membres d'un groupe accèdent aux appareils de ce groupe.",
-            "Le groupe par défaut (« Tous » à la création) reçoit les nouveaux appareils enregistrés sans groupe " +
-            "et les nouveaux utilisateurs non administrateurs. Il ne peut pas être supprimé ; retirez-en un appareil " +
-            "ou un utilisateur comme d'un autre groupe.",
-            "Un appareil sans groupe n'est visible que des administrateurs."
-        });
+        ModalService.ShowModal(L["organization.groups.title"],
+        [
+            L["organization.groups.help.purpose"],
+            L["organization.groups.help.defaultGroup"],
+            L["organization.groups.help.noGroup"],
+        ]);
     }
 
     private void ShowInvitesHelp()
     {
-        ModalService.ShowModal("Invitations", new[]
-       {
-            "Les invitations en attente s'affichent ici ; supprimez-en une pour la révoquer.",
-
-            "Si l'utilisateur n'existe pas, l'invitation crée son compte dans cette organisation. " +
-            "Un lien de réinitialisation du mot de passe se génère depuis la liste des utilisateurs.",
-
-            "La case Administrateur donne au nouvel utilisateur les droits d'administration de cette organisation."
-        });
+        ModalService.ShowModal(L["organization.invites.title"],
+        [
+            L["organization.invites.help.pending"],
+            L["organization.invites.help.newUser"],
+            L["organization.invites.help.admin"],
+        ]);
     }
 
     private void ShowUsersHelp()
     {
-        ModalService.ShowModal("Utilisateurs", new[]
-        {
-            "Les utilisateurs de l'organisation se gèrent ici.",
-            "Les administrateurs ont accès à cet écran et à tous les appareils."
-        });
+        ModalService.ShowModal(L["organization.users.title"],
+        [
+            L["organization.users.help.manage"],
+            L["organization.users.help.admins"],
+        ]);
     }
 }

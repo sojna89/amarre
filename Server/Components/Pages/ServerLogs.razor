@@ -9,33 +9,33 @@
 @inject ILogsManager LogsManager
 @inject ILoaderService LoaderService
 
-<h3 class="mb-3">Journaux serveur</h3>
+<h3 class="mb-3">@L["serverLogs.title"]</h3>
 
 <div class="buttons-row mb-3">
     <div>
         <button class="btn btn-danger" type="button" @onclick="ClearAllLogs">
-            Supprimer les journaux
+            @L["serverLogs.delete"]
         </button>
     </div>
     <div>
         <button class="btn btn-primary"
                 onclick="window.open('/API/ServerLogs/Download', '_blank')">
-            Télécharger les journaux
+            @L["serverLogs.download"]
         </button>
     </div>
     <div>
         <button class="btn btn-primary"
                 onclick="window.open('/API/ScriptResults', '_blank')">
-            Télécharger l'historique des scripts
+            @L["serverLogs.downloadScriptHistory"]
         </button>
     </div>
 </div>
 <div class="filters-row mb-3">
     <div style="display:inline-block">
-        <strong>Type :</strong>
+        <strong>@L.Label("serverLogs.type")</strong>
         <br />
         <select class="form-control-sm" @bind="LogLevel">
-            <option value="">Tous</option>
+            <option value="">@L["devices.group.all"]</option>
             @foreach (var eventType in Enum.GetValues(typeof(LogLevel)))
             {
                 <option @key="eventType" value="@eventType">@eventType</option>
@@ -43,17 +43,17 @@
         </select>
     </div>
     <div style="display:inline-block">
-        <strong>Filtre :</strong>
+        <strong>@L.Label("serverLogs.filter")</strong>
         <br />
         <input type="text" @bind="MessageFilter" @bind:event="oninput" />
     </div>
     <div style="display:inline-block">
-        <strong>Du :</strong>
+        <strong>@L.Label("serverLogs.from")</strong>
         <br />
         <input type="date" @bind="FromDate" />
     </div>
     <div style="display:inline-block">
-        <strong>Au :</strong>
+        <strong>@L.Label("serverLogs.to")</strong>
         <br />
         <input type="date" @bind="ToDate" />
     </div>
@@ -79,7 +79,7 @@
         {
             if (value > _toDate)
             {
-                ToastService.ShowToast("Plage de dates invalide.", classString: "bg-warning");
+                ToastService.ShowToast(L["serverLogs.invalidRange"], classString: "bg-warning");
                 return;
             }
             _fromDate = value;
@@ -118,7 +118,7 @@
         {
             if (value < _fromDate)
             {
-                ToastService.ShowToast("Plage de dates invalide.", classString: "bg-warning");
+                ToastService.ShowToast(L["serverLogs.invalidRange"], classString: "bg-warning");
                 return;
             }
             _toDate = value;
@@ -144,21 +144,21 @@
 
     private async Task ClearAllLogs()
     {
-        var result = await JsInterop.Confirm("Supprimer les journaux des jours précédents ? Ceux d'aujourd'hui sont conservés.");
+        var result = await JsInterop.Confirm(L["serverLogs.confirmDelete"]);
         if (result)
         {
-            using (var _ = LoaderService.ShowLoader("Suppression des journaux"))
+            using (var _ = LoaderService.ShowLoader(L["serverLogs.deleting"]))
             {
                 await LogsManager.DeleteLogs();
             }
             await RefreshLogs();
-            ToastService.ShowToast("Journaux supprimés.");
+            ToastService.ShowToast(L["serverLogs.deleted"]);
         }
     }
 
     private async Task RefreshLogs()
     {
-        using var _ = await LoaderService.ShowLoader("Actualisation des journaux");
+        using var _ = await LoaderService.ShowLoader(L["serverLogs.refreshing"]);
         _filteredLogs.Clear();
 
         var logsAsync = LogsManager.GetLogs(
