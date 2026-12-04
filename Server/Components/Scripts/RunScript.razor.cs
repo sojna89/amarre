@@ -106,14 +106,14 @@ public partial class RunScript : AuthComponentBase
 
         if (_selectedScript is null)
         {
-            ToastService.ShowToast("Sélectionnez un script.", classString: "bg-warning");
+            ToastService.ShowToast(L["scripts.run.selectScript"], classString: "bg-warning");
             return;
         }
 
         if (!_selectedDeviceGroups.Any() &&
             !_selectedDevices.Any())
         {
-            ToastService.ShowToast("Sélectionnez au moins un appareil ou un groupe.", classString: "bg-warning");
+            ToastService.ShowToast(L["scripts.selectTargets"], classString: "bg-warning");
             return;
         }
 
@@ -151,11 +151,11 @@ public partial class RunScript : AuthComponentBase
 
         await DataService.AddScriptRun(scriptRun);
 
-        ToastService.ShowToast($"Exécution créée pour {scriptRun.Devices.Count} appareil(s).");
+        ToastService.ShowToast(L["scripts.run.created", new { count = scriptRun.Devices.Count }]);
 
         await CircuitConnection.RunScript(onlineDevices, _selectedScript.Id, scriptRun.Id, ScriptInputType.OneTimeScript, false);
 
-        ToastService.ShowToast($"Exécution immédiate sur {onlineDevices.Count()} appareil(s).");
+        ToastService.ShowToast(L["scripts.run.started", new { count = onlineDevices.Count() }]);
     }
 
     private async Task ScriptSelected(ScriptTreeNode viewModel)

@@ -3,19 +3,19 @@
 
 <div class="main-grid mt-3 auto-height">
     <div style="grid-column: span 3">
-        <button class="btn btn-primary align-middle me-4" @onclick="ExecuteScript">Exécuter</button>
+        <button class="btn btn-primary align-middle me-4" @onclick="ExecuteScript">@L["common.run"]</button>
         <input type="checkbox" class="me-1 align-middle" @bind="_runOnNextConnect" />
-        <span class="align-middle">Hors ligne : exécuter dès la prochaine connexion</span>
+        <span class="align-middle">@L["scripts.run.offlineNextConnect"]</span>
     </div>
     <div class="column-wrapper h-100 pb-3">
         <div>
-            <h5>Scripts enregistrés</h5>
+            <h5>@L["scripts.savedScripts"]</h5>
             <div>
                 <input type="checkbox" @bind="ParentPage.ShowOnlyMyScripts" />
-                <span class="align-top">Seulement les miens</span>
+                <span class="align-top">@L["scripts.onlyMine"]</span>
             </div>
             <div>
-                <input type="search" class="form-control form-control-sm my-1" placeholder="Rechercher un script"
+                <input type="search" class="form-control form-control-sm my-1" placeholder="@L["scripts.searchPlaceholder"]"
                        @bind="ParentPage.SearchText" @bind:event="oninput" />
             </div>
         </div>
@@ -30,7 +30,7 @@
                   T="ScriptTreeNode" />
     </div>
     <div class="column-wrapper h-100 pb-3">
-        <h5>Groupes</h5>
+        <h5>@L["scripts.groups"]</h5>
         <div class="item-list-border h-100">
             @foreach (var deviceGroup in _deviceGroups)
             {
@@ -47,8 +47,8 @@
 
     <div class="column-wrapper h-100 pb-3">
         <div>
-            <h5>Appareils</h5>
-            <input type="search" class="form-control form-control-sm my-1" placeholder="Rechercher un poste"
+            <h5>@L["devices.title"]</h5>
+            <input type="search" class="form-control form-control-sm my-1" placeholder="@L["scripts.deviceSearchPlaceholder"]"
                    @bind="_deviceSearch" @bind:event="oninput" />
         </div>
         <div class="item-list-border h-100">

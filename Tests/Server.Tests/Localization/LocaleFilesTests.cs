@@ -1,6 +1,7 @@
 using Jeffijoe.MessageFormat;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Remotely.Shared.Entities;
+using Remotely.Shared.Enums;
 using Remotely.Shared.Localization;
 using System;
 using System.Collections.Generic;
@@ -149,6 +150,19 @@ public partial class LocaleFilesTests
         var missing = model.GetProperties()
             .Where(p => p.GetCustomAttribute<DisplayAttribute>() is not null)
             .Select(p => $"model.{model.Name}.{p.Name}")
+            .Where(key => !reference.Messages.ContainsKey(key))
+            .ToList();
+        Assert.IsEmpty(missing, "Clés absentes de locales/fr.json :" + Environment.NewLine + string.Join(Environment.NewLine, missing));
+    }
+
+    [TestMethod]
+    [DataRow(typeof(RepeatInterval))]
+    public void DisplayedEnums_HaveKeys(Type enumType)
+    {
+        // Valeurs affichées par L.EnumValue(…) : clé enum.<Type>.<Valeur>.
+        var reference = LoadRepoLocales().Single(l => l.Code == LocaleCatalog.ReferenceLanguage);
+        var missing = Enum.GetNames(enumType)
+            .Select(name => $"enum.{enumType.Name}.{name}")
             .Where(key => !reference.Messages.ContainsKey(key))
             .ToList();
         Assert.IsEmpty(missing, "Clés absentes de locales/fr.json :" + Environment.NewLine + string.Join(Environment.NewLine, missing));

@@ -17,8 +17,8 @@
                     </div>
 
                     <div class="mt-2 col-md-6 col-lg-4">
-                        <label>Shell</label>
-                        <InputSelect class="form-control" DisplayName="Shell" @bind-Value="_selectedScript.Shell">
+                        <label>@L["scripts.saved.shell"]</label>
+                        <InputSelect class="form-control" DisplayName="@L["scripts.saved.shell"]" @bind-Value="_selectedScript.Shell">
                             @foreach (var shell in Enum.GetValues<ScriptingShell>())
                             {
                                 <option @key="@shell" value="@shell">@shell</option>
@@ -28,32 +28,32 @@
                     </div>
 
                     <div class="mt-2 col-md-6 col-lg-4">
-                        <label>Nom du script</label>
-                        <InputText class="form-control" DisplayName="Nom du script" @bind-Value="_selectedScript.Name" placeholder="Nom du script" />
+                        <label>@L["scripts.saved.name"]</label>
+                        <InputText class="form-control" DisplayName="@L["scripts.saved.name"]" @bind-Value="_selectedScript.Name" placeholder="@L["scripts.saved.name"]" />
                         <ValidationMessage For="() => _selectedScript.Name" />
                     </div>
 
                     <div class="mt-2 col-md-6 col-lg-4">
-                        <label>Dossier</label>
-                        <InputText class="form-control" DisplayName="Dossier" @bind-Value="_selectedScript.FolderPath" placeholder="Exemple : clients/exemple/maintenance" />
+                        <label>@L["scripts.saved.folder"]</label>
+                        <InputText class="form-control" DisplayName="@L["scripts.saved.folder"]" @bind-Value="_selectedScript.FolderPath" placeholder="@L["scripts.saved.folderPlaceholder"]" />
                         <ValidationMessage For="() => _selectedScript.FolderPath" />
                     </div>
 
 
                     <div class="mt-2 col-md-6 col-lg-4">
-                        <label>Public</label>
+                        <label>@L["scripts.saved.public"]</label>
                         <br />
-                        <InputCheckbox DisplayName="Public" @bind-Value="_selectedScript.IsPublic" />
+                        <InputCheckbox DisplayName="@L["scripts.saved.public"]" @bind-Value="_selectedScript.IsPublic" />
                         <ValidationMessage For="() => _selectedScript.IsPublic" />
                     </div>
                     <div class="mt-2 col-md-6 col-lg-4">
-                        <label>Script rapide</label>
+                        <label>@L["scripts.saved.quickScript"]</label>
                         <br />
-                        <InputCheckbox DisplayName="Script rapide" @bind-Value="_selectedScript.IsQuickScript" />
+                        <InputCheckbox DisplayName="@L["scripts.saved.quickScript"]" @bind-Value="_selectedScript.IsQuickScript" />
                         <ValidationMessage For="() => _selectedScript.IsQuickScript" />
                     </div>
                     <div class="mt-2 col-md-6 col-lg-4">
-                        <label>Auteur</label>
+                        <label>@L["scripts.saved.author"]</label>
                         <br />
                         <input class="form-control" readonly value="@_selectedScript.Creator?.UserName" />
                     </div>
@@ -61,68 +61,68 @@
                         <button class="btn btn-primary"
                                 type="submit"
                                 disabled="@(!CanModifyScript)">
-                            Enregistrer
+                            @L["common.save"]
                         </button>
 
                         <button class="btn btn-success ms-3" type="button" @onclick="CreateNew">
-                            Nouveau
+                            @L["common.new"]
                         </button>
                         <button class="btn btn-danger ms-3" type="button"
                                 disabled="@(!CanDeleteScript)"
                                 @onclick="DeleteSelectedScript">
-                            Supprimer
+                            @L["common.delete"]
                         </button>
                     </div>
                     <div class="mt-2 col-12">
                         <button type="button" class="btn btn-link me-3" @onclick="ToggleAlertOptionsShown">
-                            Alertes
+                            @L["scripts.saved.alerts"]
                         </button>
                         <button type="button" class="btn btn-link" @onclick="ToggleEnvironmentVarsShown">
-                            Variables d'environnement
+                            @L["scripts.saved.environmentVariables"]
                         </button>
                     </div>
                     <div class="my-2 col-12 collapse @_alertOptionsShowClass">
                         <h5>
-                            <span class="me-2">En cas d'erreur</span>
+                            <span class="me-2">@L["scripts.saved.onError"]</span>
                             <button class="btn btn-sm btn-secondary" type="button" @onclick="ShowAlertErrorHelp">
                                 <span class="oi oi-question-mark" />
                             </button>
                         </h5>
                         <div class="row">
                             <div class="mt-2 col-md-6">
-                                <label>Envoyer un e-mail</label>
+                                <label>@L["scripts.saved.sendEmail"]</label>
                                 <br />
-                                <InputCheckbox DisplayName="E-mail en cas d'erreur" @bind-Value="_selectedScript.SendEmailOnError" />
+                                <InputCheckbox DisplayName="@L["scripts.saved.sendEmailDisplayName"]" @bind-Value="_selectedScript.SendEmailOnError" />
                                 <ValidationMessage For="() => _selectedScript.SendEmailOnError" />
                                 <br />
-                                to
+                                @L["scripts.saved.emailTo"]
                                 <br />
                                 <InputText type="email"
                                            class="form-control"
                                            disabled="@(!_selectedScript.SendEmailOnError)"
-                                           DisplayName="Destinataire de l'e-mail d'erreur"
+                                           DisplayName="@L["scripts.saved.emailRecipientDisplayName"]"
                                            @bind-Value="_selectedScript.SendErrorEmailTo" />
                                 <ValidationMessage For="() => _selectedScript.SendErrorEmailTo" />
                             </div>
                             <div class="mt-2 col-md-6">
-                                <label>Créer une alerte</label>
+                                <label>@L["scripts.saved.createAlert"]</label>
                                 <br />
-                                <InputCheckbox DisplayName="Alerte en cas d'erreur" @bind-Value="_selectedScript.GenerateAlertOnError" />
+                                <InputCheckbox DisplayName="@L["scripts.saved.createAlertDisplayName"]" @bind-Value="_selectedScript.GenerateAlertOnError" />
                                 <ValidationMessage For="() => _selectedScript.GenerateAlertOnError" />
                             </div>
                         </div>
                     </div>
                     <div class="my-2 col-12 collapse @_environmentVarsShowClass">
-                        <h5>Variables d'environnement</h5>
+                        <h5>@L["scripts.saved.environmentVariables"]</h5>
                         <div class="row">
                             <div class="mt-2 col-md-6">
-                                <div>ID de l'appareil</div>
-                                <div class="small text-muted mt-1">L'ID (GUID) de l'appareil qui exécute le script.</div>
+                                <div>@L["scripts.saved.env.deviceId"]</div>
+                                <div class="small text-muted mt-1">@L["scripts.saved.env.deviceIdHelp"]</div>
                                 <input type="text" readonly class="form-control" value="DeviceId" />
                             </div>
                             <div class="mt-2 col-md-6">
-                                <div>URL du serveur</div>
-                                <div class="small text-muted mt-1">L'URL du serveur auquel l'appareil se connecte (ex. https://app.example.com).</div>
+                                <div>@L["scripts.saved.env.serverUrl"]</div>
+                                <div class="small text-muted mt-1">@L["scripts.saved.env.serverUrlHelp"]</div>
                                 <input type="text" readonly class="form-control" value="ServerUrl" />
                             </div>
                         </div>
@@ -132,31 +132,31 @@
 
             <div class="h100">
                 <InputTextArea @bind-Value="_selectedScript.Content" 
-                               DisplayName="Contenu du script" 
+                               DisplayName="@L["scripts.saved.contentDisplayName"]" 
                                class="h-100 w-100"
                                spellcheck="false"
                                autocomplete="off"
-                               placeholder="Saisir le script ici" />
+                               placeholder="@L["scripts.saved.contentPlaceholder"]" />
                 <ValidationMessage For="() => _selectedScript.Content" />
             </div>
         </div>
     </EditForm>
     <div class="tree-view-wrapper-grid h-100 pb-3">
         <div>
-            <h5>Scripts enregistrés</h5>
+            <h5>@L["scripts.savedScripts"]</h5>
             @if (User?.IsAdministrator == true)
             {
                 <button type="button" class="btn btn-sm btn-outline-secondary mb-1" @onclick="InstallLibrary"
-                        title="Ajoute les scripts prêts à l'emploi absents du dossier « Bibliothèque Amarre » (rien n'est écrasé)">
-                    <i class="oi oi-book"></i> Ajouter la bibliothèque Amarre
+                        title="@L["scripts.saved.libraryTitle", new { folder = ScriptLibrary.FolderPath }]">
+                    <i class="oi oi-book"></i> @L["scripts.saved.libraryButton"]
                 </button>
             }
             <div>
                 <input type="checkbox" @bind="ParentPage.ShowOnlyMyScripts" />
-                <span class="align-top">Seulement les miens</span>
+                <span class="align-top">@L["scripts.onlyMine"]</span>
             </div>
             <div>
-                <input type="search" class="form-control form-control-sm my-1" placeholder="Rechercher un script"
+                <input type="search" class="form-control form-control-sm my-1" placeholder="@L["scripts.searchPlaceholder"]"
                        @bind="ParentPage.SearchText" @bind:event="oninput" />
             </div>
         </div>

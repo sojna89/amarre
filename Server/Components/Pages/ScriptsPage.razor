@@ -6,13 +6,13 @@
     <TabControl InitialActiveTab="@(ActiveTab ?? "saved-scripts")">
         <TabHeaders>
             <TabHeader Name="saved-scripts" NavigationUri="/scripts/saved-scripts">
-                Scripts enregistrés
+                @L["scripts.tab.saved"]
             </TabHeader>
             <TabHeader Name="run-script" NavigationUri="/scripts/run-script">
-                Exécuter un script
+                @L["scripts.tab.run"]
             </TabHeader>
             <TabHeader Name="script-schedules" NavigationUri="/scripts/script-schedules">
-                Planifications
+                @L["scripts.tab.schedules"]
             </TabHeader>
         </TabHeaders>
         <TabContents>

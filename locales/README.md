@@ -29,6 +29,7 @@ Un fichier JSON par langue : `fr.json`, `en.json`, `pt-BR.json`…
 - `common.*` pour les textes partagés entre écrans (`common.copy`).
 - `viewer.*` pour la page de prise en main : seules ces clés sont envoyées au navigateur.
 - `model.<Type>.<Propriété>` pour le nom affiché d'une propriété (`model.Device.AgentVersion`, utilisé pour le tri des appareils).
+- `enum.<Type>.<Valeur>` pour une valeur d'énumération affichée (`enum.RepeatInterval.Daily`).
 - Les clés commençant par `_` ne sont pas des messages (`_meta.name` : nom affiché de la langue).
 
 ## Messages (ICU MessageFormat)
@@ -64,7 +65,7 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
 - Assistants (`Remotely.Server.Services.Localization`) :
   `L.Label("devices.field.alias")` → « Alias : » (deux-points selon la langue, clé `common.label`),
   `L.DisplayName(propriété)` → clé `model.*`, `L.FileSize(octets)` → « 12.5 Go » (`common.size.*`),
-  `L.Duration(durée)` → « 3 j » (`common.duration.*`).
+  `L.Duration(durée)` → « 3 j » (`common.duration.*`), `L.EnumValue(valeur)` → clé `enum.*`.
 - Un nombre affiché à côté d'un texte (`<strong>3</strong> postes cochés`) : le nombre reste dans la page, le message ne porte
   que le texte (`{count, plural, one {poste coché} other {postes cochés}}`).
 - Viewer (TypeScript) : `t("viewer.connect")`, `t("viewer.devices", { count })` depuis `src/I18n.js`.
@@ -73,7 +74,7 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
 
 - Chaque message est un ICU valide, avec des formats portables.
 - Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `t("…")`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`.
-- Chaque propriété d'un modèle affichée par `L.DisplayName` a sa clé `model.*`.
+- Chaque propriété d'un modèle affichée par `L.DisplayName` a sa clé `model.*`, chaque valeur d'énumération affichée par `L.EnumValue` sa clé `enum.*`.
 - Une traduction n'a que des clés de `fr.json`, avec les mêmes paramètres.
 
 ## Ajouter ou corriger des traductions sans recompiler

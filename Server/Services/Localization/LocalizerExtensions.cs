@@ -25,6 +25,16 @@ public static class LocalizerExtensions
     }
 
     /// <summary>
+    /// Valeur d'énumération affichée : clé <c>enum.&lt;Type&gt;.&lt;Valeur&gt;</c> (ex. <c>enum.RepeatInterval.Daily</c>),
+    /// à défaut le nom de la valeur.
+    /// </summary>
+    public static string EnumValue<TEnum>(this IStringLocalizer localizer, TEnum value) where TEnum : struct, Enum
+    {
+        var text = localizer[$"enum.{typeof(TEnum).Name}.{value}"];
+        return text.ResourceNotFound ? value.ToString() : text.Value;
+    }
+
+    /// <summary>
     /// Libellé suivi de deux-points, selon l'usage de la langue (fr : « Alias : », en : « Alias: »).
     /// </summary>
     public static string Label(this IStringLocalizer localizer, string key) =>
