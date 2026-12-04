@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Remotely.Server.Data;
 using Remotely.Server.Services;
+using Remotely.Server.Tests.Localization;
 using Remotely.Shared.Entities;
 using System;
 using System.Collections.Generic;
@@ -42,6 +44,8 @@ public class IoCActivator
         _builder.Services.AddTransient<IAppDbFactory, TestingDbFactory>();
         _builder.Services.AddTransient<IDataService, DataService>();
         _builder.Services.AddTransient<IEmailSenderEx, EmailSenderEx>();
+        // Textes des e-mails : vrais fichiers locales/*.json du dépôt.
+        _builder.Services.AddSingleton<IStringLocalizer>(RepoLocalizer.French);
 
         _webApp = _builder.Build();
     }

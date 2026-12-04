@@ -10,22 +10,21 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Confirmation d'inscription</PageTitle>
+<PageTitle>@L["account.registerConfirmation.title"]</PageTitle>
 
-<h1>Confirmation d'inscription</h1>
+<h1>@L["account.registerConfirmation.title"]</h1>
 
 <StatusMessage Message="@statusMessage" />
 
 @if (emailConfirmationLink is not null)
 {
     <p>
-        Aucun service d'envoi d'e-mails n'est configuré (voir <a href="https://aka.ms/aspaccountconf">cette documentation</a>).
-        Ce lien serait normalement envoyé par e-mail : <a href="@emailConfirmationLink">cliquez ici pour confirmer votre compte</a>
+        @L.Html("account.registerConfirmation.noEmailSender", new { link = emailConfirmationLink })
     </p>
 }
 else
 {
-    <p>Consultez vos e-mails pour confirmer votre compte.</p>
+    <p>@L["account.registerConfirmation.checkEmail"]</p>
 }
 
 @code {
@@ -52,7 +51,7 @@ else
         if (user is null)
         {
             HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-            statusMessage = "Erreur : utilisateur introuvable.";
+            statusMessage = L["account.error.userNotFound"];
         }
         else if (EmailSender is IdentityNoOpEmailSender)
         {

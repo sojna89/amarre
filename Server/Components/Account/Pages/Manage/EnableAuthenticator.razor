@@ -15,7 +15,7 @@
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<EnableAuthenticator> Logger
 
-<PageTitle>Configurer l'application d'authentification</PageTitle>
+<PageTitle>@L["account.enableAuthenticator.title"]</PageTitle>
 
 @if (recoveryCodes is not null)
 {
@@ -24,49 +24,43 @@
 else
 {
     <StatusMessage Message="@message" />
-    <h3>Configurer l'application d'authentification</h3>
+    <h3>@L["account.enableAuthenticator.title"]</h3>
     <div>
-        <p>Pour utiliser une application d'authentification :</p>
+        <p>@L["account.enableAuthenticator.intro"]</p>
         <ol class="list">
             <li>
                 <p>
-                    Installez une application d'authentification comme Microsoft Authenticator pour
-                    <a href="https://go.microsoft.com/fwlink/?Linkid=825072">Android</a> et
-                    <a href="https://go.microsoft.com/fwlink/?Linkid=825073">iOS</a> ou
-                    Google Authenticator pour
-                    <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&amp;hl=fr">Android</a> et
-                    <a href="https://itunes.apple.com/us/app/google-authenticator/id388497605?mt=8">iOS</a>.
+                    @L.Html("account.enableAuthenticator.step1")
                 </p>
             </li>
             <li>
-                <p>Scannez le QR code ou saisissez la clé <kbd>@sharedKey</kbd> dans l'application. Les espaces et la casse sont ignorés.</p>
+                <p>@L.Html("account.enableAuthenticator.step2", new { key = sharedKey })</p>
                 <div>
                     @if (!string.IsNullOrWhiteSpace(_qrCodeDataUri))
                     {
-                        <img src="@_qrCodeDataUri" alt="QR code" class="img-fluid" />
+                        <img src="@_qrCodeDataUri" alt="@L["account.enableAuthenticator.qrAlt"]" class="img-fluid" />
                     }
                     else
                     {
-                        <div class="alert alert-warning">Impossible de générer le QR code.</div>
+                        <div class="alert alert-warning">@L["account.enableAuthenticator.qrFailed"]</div>
                     }
                 </div>
                 <div data-url="@authenticatorUri"></div>
             </li>
             <li>
                 <p>
-                    Une fois le QR code scanné ou la clé saisie, l'application affiche un code unique.
-                    Saisissez-le ci-dessous.
+                    @L["account.enableAuthenticator.step3"]
                 </p>
                 <div class="row">
                     <div class="col-md-6">
                         <EditForm Model="Input" FormName="send-code" OnValidSubmit="OnValidSubmitAsync" method="post">
-                            <DataAnnotationsValidator />
+                            <LocalizedDataAnnotationsValidator />
                             <div class="form-floating mb-3">
-                                <InputText @bind-Value="Input.Code" class="form-control" autocomplete="off" placeholder="Code" />
-                                <label for="code" class="control-label form-label">Code de vérification</label>
+                                <InputText @bind-Value="Input.Code" class="form-control" autocomplete="off" placeholder="@L["account.enableAuthenticator.codePlaceholder"]" />
+                                <label for="code" class="control-label form-label">@L["account.field.verificationCode"]</label>
                                 <ValidationMessage For="() => Input.Code" class="text-danger" />
                             </div>
-                            <button type="submit" class="w-100 btn btn-lg btn-primary">Vérifier</button>
+                            <button type="submit" class="w-100 btn btn-lg btn-primary">@L["account.enableAuthenticator.submit"]</button>
                             <ValidationSummary class="text-danger" role="alert" />
                         </EditForm>
                     </div>
@@ -110,7 +104,7 @@ else
 
         if (!is2faTokenValid)
         {
-            message = "Erreur : code de vérification invalide.";
+            message = L["account.error.invalidVerificationCode"];
             return;
         }
 
@@ -118,7 +112,7 @@ else
         var userId = await UserManager.GetUserIdAsync(user);
         Logger.LogInformation("User with ID '{UserId}' has enabled 2FA with an authenticator app.", userId);
 
-        message = "Votre application d'authentification est vérifiée.";
+        message = L["account.enableAuthenticator.success"];
 
         if (await UserManager.CountRecoveryCodesAsync(user) == 0)
         {
@@ -192,10 +186,10 @@ else
 
     private sealed class InputModel
     {
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
-        [StringLength(7, ErrorMessage = "Le champ {0} doit comporter entre {2} et {1} caractères.", MinimumLength = 6)]
+        [Required]
+        [StringLength(7, MinimumLength = 6)]
         [DataType(DataType.Text)]
-        [Display(Name = "Code de vérification")]
+        [Display(Name = "account.field.verificationCode")]
         public string Code { get; set; } = "";
     }
 }

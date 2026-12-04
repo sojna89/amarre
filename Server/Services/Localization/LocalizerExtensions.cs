@@ -14,7 +14,8 @@ public static class LocalizerExtensions
 {
     /// <summary>
     /// Nom affiché d'une propriété : clé <c>model.&lt;Type&gt;.&lt;Propriété&gt;</c> (ex. <c>model.Device.AgentVersion</c>),
-    /// à défaut le <c>[Display(Name = …)]</c> de la propriété, à défaut son nom.
+    /// à défaut le <c>[Display(Name = …)]</c> de la propriété, traduit si c'est une clé
+    /// (<c>[Display(Name = "account.field.password")]</c>), à défaut le nom de la propriété.
     /// </summary>
     public static string DisplayName(this IStringLocalizer localizer, PropertyInfo property)
     {
@@ -23,7 +24,15 @@ public static class LocalizerExtensions
         {
             return text.Value;
         }
-        return property.GetCustomAttribute<DisplayAttribute>()?.Name ?? property.Name;
+
+        var name = property.GetCustomAttribute<DisplayAttribute>()?.Name;
+        if (name is null)
+        {
+            return property.Name;
+        }
+
+        var fromKey = localizer[name];
+        return fromKey.ResourceNotFound ? name : fromKey.Value;
     }
 
     /// <summary>

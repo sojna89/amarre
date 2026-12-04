@@ -13,23 +13,23 @@
 @inject IdentityRedirectManager RedirectManager
 @inject IDataService DataService
 
-<PageTitle>Renvoyer l'e-mail de confirmation</PageTitle>
+<PageTitle>@L["account.resendEmailConfirmation.title"]</PageTitle>
 
-<h1>Renvoyer l'e-mail de confirmation</h1>
-<h2>Saisissez votre adresse e-mail.</h2>
+<h1>@L["account.resendEmailConfirmation.title"]</h1>
+<h2>@L["account.enterEmail"]</h2>
 <hr />
 <StatusMessage Message="@message" />
 <div class="row">
     <div class="col-md-4">
         <EditForm Model="Input" FormName="resend-email-confirmation" OnValidSubmit="OnValidSubmitAsync" method="post">
-            <DataAnnotationsValidator />
+            <LocalizedDataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert" />
             <div class="form-floating mb-3">
                 <InputText @bind-Value="Input.Email" class="form-control" aria-required="true" placeholder="name@example.com" />
-                <label for="email" class="form-label">Adresse e-mail</label>
+                <label for="email" class="form-label">@L["account.field.email"]</label>
                 <ValidationMessage For="() => Input.Email" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Renvoyer</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@L["account.resendEmailConfirmation.submit"]</button>
         </EditForm>
     </div>
 </div>
@@ -50,7 +50,7 @@
         var user = await UserManager.FindByEmailAsync(Input.Email!);
         if (user is null)
         {
-            message = "E-mail de vérification envoyé. Consultez votre messagerie.";
+            message = L["account.resendEmailConfirmation.sent"];
             return;
         }
 
@@ -65,13 +65,13 @@
             new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code });
         await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
 
-        message = "E-mail de vérification envoyé. Consultez votre messagerie.";
+        message = L["account.resendEmailConfirmation.sent"];
     }
 
     private sealed class InputModel
     {
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
-        [EmailAddress(ErrorMessage = "Adresse e-mail invalide.")]
+        [Required]
+        [EmailAddress]
         public string Email { get; set; } = "";
     }
 }

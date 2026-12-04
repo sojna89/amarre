@@ -8,9 +8,9 @@
 @inject UserManager<RemotelyUser> UserManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Confirmation de l'e-mail</PageTitle>
+<PageTitle>@L["account.confirmEmail.title"]</PageTitle>
 
-<h1>Confirmation de l'e-mail</h1>
+<h1>@L["account.confirmEmail.title"]</h1>
 <StatusMessage Message="@statusMessage" />
 
 @code {
@@ -36,13 +36,13 @@
         if (user is null)
         {
             HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-            statusMessage = $"Erreur : impossible de charger l'utilisateur d'ID {UserId}";
+            statusMessage = L["account.error.userIdNotFound", new { userId = UserId }];
         }
         else
         {
             var code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(Code));
             var result = await UserManager.ConfirmEmailAsync(user, code);
-            statusMessage = result.Succeeded ? "Merci d'avoir confirmé votre adresse e-mail." : "Erreur lors de la confirmation de l'adresse e-mail.";
+            statusMessage = result.Succeeded ? L["account.confirmEmail.success"] : L["account.error.confirmEmail"];
         }
     }
 }

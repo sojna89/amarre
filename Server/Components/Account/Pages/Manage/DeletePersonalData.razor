@@ -10,31 +10,31 @@
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<DeletePersonalData> Logger
 
-<PageTitle>Supprimer les données personnelles</PageTitle>
+<PageTitle>@L["account.deletePersonalData.title"]</PageTitle>
 
 <StatusMessage Message="@message" />
 
-<h3>Supprimer les données personnelles</h3>
+<h3>@L["account.deletePersonalData.title"]</h3>
 
 <div class="alert alert-warning" role="alert">
     <p>
-        <strong>Supprimer ces données supprime définitivement votre compte, sans retour possible.</strong>
+        <strong>@L["account.personalData.deleteWarning"]</strong>
     </p>
 </div>
 
 <div>
     <EditForm Model="Input" FormName="delete-user" OnValidSubmit="OnValidSubmitAsync" method="post" Enhance>
-        <DataAnnotationsValidator />
+        <LocalizedDataAnnotationsValidator />
         <ValidationSummary class="text-danger" role="alert" />
         @if (requirePassword)
         {
             <div class="form-floating mb-3">
-                <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Mot de passe" />
-                <label for="password" class="form-label">Mot de passe</label>
+                <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="@L["account.field.password"]" />
+                <label for="password" class="form-label">@L["account.field.password"]</label>
                 <ValidationMessage For="() => Input.Password" class="text-danger" />
             </div>
         }
-        <button class="w-100 btn btn-lg btn-danger" type="submit">Supprimer les données et fermer mon compte</button>
+        <button class="w-100 btn btn-lg btn-danger" type="submit">@L["account.deletePersonalData.submit"]</button>
     </EditForm>
 </div>
 
@@ -61,7 +61,7 @@
     {
         if (requirePassword && !await UserManager.CheckPasswordAsync(user, Input.Password))
         {
-            message = "Erreur : mot de passe incorrect.";
+            message = L["account.error.wrongPassword"];
             return;
         }
 

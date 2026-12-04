@@ -14,7 +14,7 @@
     <div class="col-md-6">
         <partial name="_StatusMessage" for="Message" />
         <EditForm Model="_options" OnValidSubmit="HandleValidSubmit" @onkeydown="EditFormKeyDown">
-            <DataAnnotationsValidator />
+            <LocalizedDataAnnotationsValidator />
             <ValidationSummary />
 
             @if (!string.IsNullOrWhiteSpace(_alertMessage))

@@ -18,12 +18,12 @@
 @inject IDataService DataService
 @inject IWebHostEnvironment HostEnv
 
-<PageTitle>Inscription</PageTitle>
-<h1>Inscription</h1>
+<PageTitle>@L["account.register.title"]</PageTitle>
+<h1>@L["account.register.title"]</h1>
 
 @if (!_registrationEnabled)
 {
-    <h2>Les inscriptions sont désactivées.</h2>
+    <h2>@L["account.register.disabled"]</h2>
 }
 else
 {
@@ -32,26 +32,26 @@ else
         <div class="col-md-4">
             <StatusMessage Message="@Message" />
             <EditForm Model="Input" asp-route-returnUrl="@ReturnUrl" method="post" OnValidSubmit="RegisterUser" FormName="register">
-                <DataAnnotationsValidator />
-                <h2>Créer un nouveau compte.</h2>
+                <LocalizedDataAnnotationsValidator />
+                <h2>@L["account.register.heading"]</h2>
                 <hr />
                 <ValidationSummary class="text-danger" role="alert" />
                 <div class="form-floating mb-3">
                     <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                    <label for="email">Adresse e-mail</label>
+                    <label for="email">@L["account.field.email"]</label>
                     <ValidationMessage For="() => Input.Email" class="text-danger" />
                 </div>
                 <div class="form-floating mb-3">
                     <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                    <label for="password">Mot de passe</label>
+                    <label for="password">@L["account.field.password"]</label>
                     <ValidationMessage For="() => Input.Password" class="text-danger" />
                 </div>
                 <div class="form-floating mb-3">
                     <InputText type="password" @bind-Value="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                    <label for="confirm-password">Confirmer le mot de passe</label>
+                    <label for="confirm-password">@L["account.field.confirmPassword"]</label>
                     <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
                 </div>
-                <button type="submit" class="w-100 btn btn-lg btn-primary">S'inscrire</button>
+                <button type="submit" class="w-100 btn btn-lg btn-primary">@L["account.register.submit"]</button>
             </EditForm>
         </div>
         @*<div class="col-md-6 col-md-offset-2">
@@ -75,7 +75,7 @@ else
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
-    private string? Message => identityErrors is null ? null : $"Erreur : {string.Join(", ", identityErrors.Select(error => error.Description))}";
+    private string? Message => identityErrors is null ? null : L["account.error.identity", new { errors = string.Join(", ", identityErrors.Select(error => error.Description)) }].Value;
 
     protected override async Task OnInitializedAsync()
     {
@@ -174,20 +174,20 @@ else
 
     private sealed class InputModel
     {
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
-        [EmailAddress(ErrorMessage = "Adresse e-mail invalide.")]
-        [Display(Name = "Adresse e-mail")]
+        [Required]
+        [EmailAddress]
+        [Display(Name = "account.field.email")]
         public string Email { get; set; } = "";
 
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
-        [StringLength(100, ErrorMessage = "Le champ {0} doit comporter entre {2} et {1} caractères.", MinimumLength = 6)]
+        [Required]
+        [StringLength(100, MinimumLength = 6)]
         [DataType(DataType.Password)]
-        [Display(Name = "Mot de passe")]
+        [Display(Name = "account.field.password")]
         public string Password { get; set; } = "";
 
         [DataType(DataType.Password)]
-        [Display(Name = "Confirmer le mot de passe")]
-        [Compare("Password", ErrorMessage = "Le mot de passe et sa confirmation ne correspondent pas.")]
+        [Display(Name = "account.field.confirmPassword")]
+        [Compare("Password", ErrorMessage = "account.validation.passwordMismatch")]
         public string ConfirmPassword { get; set; } = "";
     }
 }

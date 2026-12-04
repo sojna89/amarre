@@ -2,6 +2,7 @@ using MailKit;
 using MailKit.Net.Smtp;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.Extensions.Localization;
 using MimeKit;
 using MimeKit.Text;
 using Remotely.Shared.Entities;
@@ -34,22 +35,25 @@ public class EmailSenderEx : IEmailSenderEx, IEmailSender<RemotelyUser>
 {
     private readonly IDataService _dataService;
     private readonly ILogger<EmailSenderEx> _logger;
+    private readonly IStringLocalizer _localizer;
 
     public EmailSenderEx(
         IDataService dataService,
-        ILogger<EmailSenderEx> logger)
+        ILogger<EmailSenderEx> logger,
+        IStringLocalizer localizer)
     {
         _dataService = dataService;
         _logger = logger;
+        _localizer = localizer;
     }
 
     public async Task SendConfirmationLinkAsync(RemotelyUser user, string email, string confirmationLink)
     {
         await SendEmailAsync(
             email,
-            "Confirmez votre adresse e-mail",
-            "Veuillez confirmer votre compte en cliquant sur le lien suivant : " +
-            $"<a href=\"{confirmationLink}\">{confirmationLink}</a>",
+            _localizer["account.email.confirm.subject"],
+            // Lien déjà encodé en HTML par la page appelante.
+            _localizer["account.email.confirm.body", new { link = confirmationLink }],
             user.OrganizationID);
     }
 
@@ -116,8 +120,8 @@ public class EmailSenderEx : IEmailSenderEx, IEmailSender<RemotelyUser>
     {
         await SendEmailAsync(
             email,
-            "Réinitialisez votre mot de passe",
-            $"Une réinitialisation du mot de passe a été demandée pour votre compte. Code de réinitialisation : {resetCode}",
+            _localizer["account.email.resetPassword.subject"],
+            _localizer["account.email.resetCode.body", new { code = System.Net.WebUtility.HtmlEncode(resetCode) }],
             user.OrganizationID);
     }
 
@@ -125,10 +129,9 @@ public class EmailSenderEx : IEmailSenderEx, IEmailSender<RemotelyUser>
     {
         await SendEmailAsync(
             email,
-            "Réinitialisez votre mot de passe",
-            "Une réinitialisation du mot de passe a été demandée pour votre compte. Si vous n'en êtes pas à l'origine, ignorez cet e-mail.<br/><br/>" +
-            "Sinon, suivez ce lien pour réinitialiser votre mot de passe : " +
-            $"<a href=\"{resetLink}\">{resetLink}</a>",
+            _localizer["account.email.resetPassword.subject"],
+            // Lien déjà encodé en HTML par la page appelante.
+            _localizer["account.email.resetLink.body", new { link = resetLink }],
             user.OrganizationID);
     }
 }

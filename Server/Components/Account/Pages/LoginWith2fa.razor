@@ -9,39 +9,38 @@
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<LoginWith2fa> Logger
 
-<PageTitle>Double authentification</PageTitle>
+<PageTitle>@L["account.twoFactor.title"]</PageTitle>
 
-<h1>Double authentification</h1>
+<h1>@L["account.twoFactor.title"]</h1>
 <hr />
 <StatusMessage Message="@message" />
-<p>Votre connexion est protégée par une application d'authentification. Saisissez le code qu'elle affiche.</p>
+<p>@L["account.loginWith2fa.text"]</p>
 <div class="row">
     <div class="col-md-4">
         <EditForm Model="Input" FormName="login-with-2fa" OnValidSubmit="OnValidSubmitAsync" method="post">
             <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
             <input type="hidden" name="RememberMe" value="@RememberMe" />
-            <DataAnnotationsValidator />
+            <LocalizedDataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert" />
             <div class="form-floating mb-3">
                 <InputText @bind-Value="Input.TwoFactorCode" class="form-control" autocomplete="off" />
-                <label for="two-factor-code" class="form-label">Code d'authentification</label>
+                <label for="two-factor-code" class="form-label">@L["account.field.authenticatorCode"]</label>
                 <ValidationMessage For="() => Input.TwoFactorCode" class="text-danger" />
             </div>
             <div class="checkbox mb-3">
                 <label for="remember-machine" class="form-label">
                     <InputCheckbox @bind-Value="Input.RememberMachine" />
-                    Se souvenir de cet appareil
+                    @L["account.field.rememberMachine"]
                 </label>
             </div>
             <div>
-                <button type="submit" class="w-100 btn btn-lg btn-primary">Connexion</button>
+                <button type="submit" class="w-100 btn btn-lg btn-primary">@L["account.login.title"]</button>
             </div>
         </EditForm>
     </div>
 </div>
 <p>
-    Pas accès à votre application d'authentification ? Vous pouvez
-    <a href="Account/LoginWithRecoveryCode?ReturnUrl=@ReturnUrl">vous connecter avec un code de récupération</a>.
+    @L.Html("account.loginWith2fa.useRecoveryCode", new { returnUrl = ReturnUrl })
 </p>
 
 @code {
@@ -84,19 +83,19 @@
         else
         {
             Logger.LogWarning("Invalid authenticator code entered for user with ID '{UserId}'.", userId);
-            message = "Erreur : code d'authentification invalide.";
+            message = L["account.error.invalidAuthenticatorCode"];
         }
     }
 
     private sealed class InputModel
     {
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
-        [StringLength(7, ErrorMessage = "Le champ {0} doit comporter entre {2} et {1} caractères.", MinimumLength = 6)]
+        [Required]
+        [StringLength(7, MinimumLength = 6)]
         [DataType(DataType.Text)]
-        [Display(Name = "Code d'authentification")]
+        [Display(Name = "account.field.authenticatorCode")]
         public string? TwoFactorCode { get; set; }
 
-        [Display(Name = "Se souvenir de cet appareil")]
+        [Display(Name = "account.field.rememberMachine")]
         public bool RememberMachine { get; set; }
     }
 }

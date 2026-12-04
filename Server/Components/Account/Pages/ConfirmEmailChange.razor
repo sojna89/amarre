@@ -9,9 +9,9 @@
 @inject SignInManager<RemotelyUser> SignInManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Confirmation du changement d'e-mail</PageTitle>
+<PageTitle>@L["account.confirmEmailChange.title"]</PageTitle>
 
-<h1>Confirmation du changement d'e-mail</h1>
+<h1>@L["account.confirmEmailChange.title"]</h1>
 
 <StatusMessage Message="@message" />
 
@@ -35,13 +35,13 @@
         if (UserId is null || Email is null || Code is null)
         {
             RedirectManager.RedirectToWithStatus(
-                "Account/Login", "Erreur : lien de confirmation de changement d'e-mail invalide.", HttpContext);
+                "Account/Login", L["account.error.invalidEmailChangeLink"], HttpContext);
         }
 
         var user = await UserManager.FindByIdAsync(UserId);
         if (user is null)
         {
-            message = "Erreur : utilisateur introuvable.";
+            message = L["account.error.userNotFound"];
             return;
         }
 
@@ -49,7 +49,7 @@
         var result = await UserManager.ChangeEmailAsync(user, Email, code);
         if (!result.Succeeded)
         {
-            message = "Erreur lors du changement d'adresse e-mail.";
+            message = L["account.error.changeEmail"];
             return;
         }
 
@@ -58,11 +58,11 @@
         var setUserNameResult = await UserManager.SetUserNameAsync(user, Email);
         if (!setUserNameResult.Succeeded)
         {
-            message = "Erreur lors du changement de nom d'utilisateur.";
+            message = L["account.error.changeUserName"];
             return;
         }
 
         await SignInManager.RefreshSignInAsync(user);
-        message = "Merci d'avoir confirmé le changement d'adresse e-mail.";
+        message = L["account.confirmEmailChange.success"];
     }
 }

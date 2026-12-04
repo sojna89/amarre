@@ -12,9 +12,9 @@
 @inject IdentityUserAccessor UserAccessor
 @inject NavigationManager NavigationManager
 
-<PageTitle>Adresse e-mail</PageTitle>
+<PageTitle>@L["account.field.email"]</PageTitle>
 
-<h3>Adresse e-mail</h3>
+<h3>@L["account.field.email"]</h3>
 
 <StatusMessage Message="@message"/>
 <div class="row">
@@ -23,32 +23,32 @@
             <AntiforgeryToken />
         </form>
         <EditForm Model="Input" FormName="change-email" OnValidSubmit="OnValidSubmitAsync" method="post">
-            <DataAnnotationsValidator />
+            <LocalizedDataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert" />
             @if (isEmailConfirmed)
             {
                 <div class="form-floating mb-3 input-group">
-                    <input type="text" value="@email" class="form-control" placeholder="Adresse e-mail" disabled />
+                    <input type="text" value="@email" class="form-control" placeholder="@L["account.field.email"]" disabled />
                     <div class="input-group-append">
                         <span class="h-100 input-group-text text-success font-weight-bold">✓</span>
                     </div>
-                    <label for="email" class="form-label">Adresse e-mail</label>
+                    <label for="email" class="form-label">@L["account.field.email"]</label>
                 </div>
             }
             else
             {
                 <div class="form-floating mb-3">
-                    <input type="text" value="@email" class="form-control" placeholder="Adresse e-mail" disabled />
-                    <label for="email" class="form-label">Adresse e-mail</label>
-                    <button type="submit" class="btn btn-link" form="send-verification-form">Envoyer l'e-mail de vérification</button>
+                    <input type="text" value="@email" class="form-control" placeholder="@L["account.field.email"]" disabled />
+                    <label for="email" class="form-label">@L["account.field.email"]</label>
+                    <button type="submit" class="btn btn-link" form="send-verification-form">@L["account.manageEmail.sendVerification"]</button>
                 </div>
             }
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="Nouvelle adresse e-mail" />
-                <label for="new-email" class="form-label">Nouvelle adresse e-mail</label>
+                <InputText @bind-Value="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="@L["account.field.newEmail"]" />
+                <label for="new-email" class="form-label">@L["account.field.newEmail"]</label>
                 <ValidationMessage For="() => Input.NewEmail" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Changer d'adresse e-mail</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@L["account.manageEmail.submit"]</button>
         </EditForm>
     </div>
 </div>
@@ -79,7 +79,7 @@
     {
         if (Input.NewEmail is null || Input.NewEmail == email)
         {
-            message = "Votre adresse e-mail est inchangée.";
+            message = L["account.manageEmail.unchanged"];
             return;
         }
 
@@ -92,7 +92,7 @@
 
         await EmailSender.SendConfirmationLinkAsync(user, Input.NewEmail, HtmlEncoder.Default.Encode(callbackUrl));
 
-        message = "Lien de confirmation envoyé. Consultez votre messagerie.";
+        message = L["account.manageEmail.linkSent"];
     }
 
     private async Task OnSendEmailVerificationAsync()
@@ -111,14 +111,14 @@
 
         await EmailSender.SendConfirmationLinkAsync(user, email, HtmlEncoder.Default.Encode(callbackUrl));
 
-        message = "E-mail de vérification envoyé. Consultez votre messagerie.";
+        message = L["account.resendEmailConfirmation.sent"];
     }
 
     private sealed class InputModel
     {
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
-        [EmailAddress(ErrorMessage = "Adresse e-mail invalide.")]
-        [Display(Name = "Nouvelle adresse e-mail")]
+        [Required]
+        [EmailAddress]
+        [Display(Name = "account.field.newEmail")]
         public string? NewEmail { get; set; }
     }
 }

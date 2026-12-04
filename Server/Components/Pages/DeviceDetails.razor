@@ -67,7 +67,7 @@ else
                     </h3>
 
                     <EditForm Model="_device" OnValidSubmit="HandleValidSubmit" @onkeydown="EditFormKeyDown">
-                        <DataAnnotationsValidator />
+                        <LocalizedDataAnnotationsValidator />
                         <ValidationSummary />
 
                         @if (!string.IsNullOrWhiteSpace(_alertMessage))
