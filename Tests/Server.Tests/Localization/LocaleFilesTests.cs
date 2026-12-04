@@ -1,10 +1,13 @@
 using Jeffijoe.MessageFormat;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Remotely.Shared.Entities;
 using Remotely.Shared.Localization;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 
 namespace Remotely.Server.Tests.Localization;
@@ -127,6 +130,31 @@ public partial class LocaleFilesTests
     }
 
     [TestMethod]
+    public void KeysUsedInViewer_StartWithViewerPrefix()
+    {
+        // Seules les clés « viewer.* » sont envoyées au navigateur : une autre clé s'y afficherait telle quelle.
+        var wrong = FindKeysUsedInCode()
+            .Where(u => u.Value.EndsWith(".ts", StringComparison.Ordinal) && !u.Key.StartsWith("viewer.", StringComparison.Ordinal))
+            .Select(u => $"{u.Key} (utilisée dans {u.Value})")
+            .ToList();
+        Assert.IsEmpty(wrong, "Clés du viewer sans le préfixe « viewer. » :" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+    }
+
+    [TestMethod]
+    [DataRow(typeof(Device))]
+    public void DisplayedModelProperties_HaveKeys(Type model)
+    {
+        // Noms de propriété affichés par L.DisplayName(…) (ex. tri des appareils) : clé model.<Type>.<Propriété>.
+        var reference = LoadRepoLocales().Single(l => l.Code == LocaleCatalog.ReferenceLanguage);
+        var missing = model.GetProperties()
+            .Where(p => p.GetCustomAttribute<DisplayAttribute>() is not null)
+            .Select(p => $"model.{model.Name}.{p.Name}")
+            .Where(key => !reference.Messages.ContainsKey(key))
+            .ToList();
+        Assert.IsEmpty(missing, "Clés absentes de locales/fr.json :" + Environment.NewLine + string.Join(Environment.NewLine, missing));
+    }
+
+    [TestMethod]
     public void IcuArguments_ParsesNestedAndQuoted()
     {
         var args = IcuArguments.Parse("C'est l''agent '{'x'}' : {count, plural, =0 {aucun} one {# {name}} other {# appareils le {d, date, short}}} {g, select, other {{who}}}");
@@ -163,8 +191,8 @@ public partial class LocaleFilesTests
         return values;
     }
 
-    // L["clé"] / Localizer["clé"] (C#, Razor) et t("clé") (viewer TypeScript).
-    [GeneratedRegex("""\b(?:L|Localizer)\[\s*"([^"]+)"\s*[,\]]""")]
+    // L["clé"], L["clé", …], L.Label("clé") (C#, Razor) et t("clé") (viewer TypeScript).
+    [GeneratedRegex("""\b(?:L|Localizer)(?:\[|\.Label\()\s*"([^"]+)"\s*[,\])]""")]
     private static partial Regex CSharpKeyRegex();
 
     [GeneratedRegex("""\bt\(\s*["']([^"']+)["']""")]
@@ -211,7 +239,7 @@ public partial class LocaleFilesTests
         return used;
     }
 
-    private static string FindRepoRoot()
+    internal static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Remotely.sln")))

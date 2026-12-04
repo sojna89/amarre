@@ -10,14 +10,14 @@
    Tout passe par l'agent ; rien ne s'ouvre sur le bureau de l'utilisateur. *@
 
 <div class="d-flex gap-2 mt-3 mb-2">
-    <button class="btn btn-secondary" title="Dossier parent" disabled="@(_busy || string.IsNullOrEmpty(_listing?.Path))"
+    <button class="btn btn-secondary" title="@L["devices.files.parentTitle"]" disabled="@(_busy || string.IsNullOrEmpty(_listing?.Path))"
             @onclick="() => Load(_listing?.ParentPath)">
         <i class="oi oi-arrow-top"></i>
     </button>
-    <input class="form-control" placeholder="Chemin (vide : lecteurs du poste)"
+    <input class="form-control" placeholder="@L["devices.files.pathPlaceholder"]"
            @bind="_pathInput" @bind:event="oninput" @onkeydown="OnPathKeyDown" />
-    <button class="btn btn-primary" disabled="@_busy" @onclick="() => Load(_pathInput)">Ouvrir</button>
-    <button class="btn btn-secondary" title="Actualiser" disabled="@_busy" @onclick="() => Load(_listing?.Path)">
+    <button class="btn btn-primary" disabled="@_busy" @onclick="() => Load(_pathInput)">@L["devices.files.open"]</button>
+    <button class="btn btn-secondary" title="@L["common.refresh"]" disabled="@_busy" @onclick="() => Load(_listing?.Path)">
         <i class="oi oi-reload"></i>
     </button>
 </div>
@@ -26,7 +26,7 @@
 {
     <div class="mb-2">
         <label class="btn btn-sm btn-outline-primary mb-0 @(_busy ? "disabled" : "")">
-            <i class="oi oi-data-transfer-upload"></i> Envoyer des fichiers dans ce dossier
+            <i class="oi oi-data-transfer-upload"></i> @L["devices.files.uploadHere"]
             <InputFile class="d-none" multiple OnChange="UploadFiles" disabled="@_busy" />
         </label>
         @if (!string.IsNullOrEmpty(_status))
@@ -42,7 +42,7 @@
 }
 @if (_listing?.Truncated == true)
 {
-    <div class="alert alert-info">Dossier tronqué aux @DeviceFileListDto.MaxEntries premiers éléments.</div>
+    <div class="alert alert-info">@L["devices.files.truncated", new { max = DeviceFileListDto.MaxEntries }]</div>
 }
 
 @if (_listing is not null)
@@ -50,9 +50,9 @@
     <table class="table table-sm table-hover">
         <thead>
             <tr>
-                <th>Nom</th>
-                <th class="text-end">Taille</th>
-                <th>Modifié</th>
+                <th>@L["devices.files.name"]</th>
+                <th class="text-end">@L["devices.files.size"]</th>
+                <th>@L["devices.files.modified"]</th>
                 <th></th>
             </tr>
         </thead>
@@ -70,12 +70,12 @@
                     {
                         <td><i class="oi oi-file me-1"></i> @entry.Name</td>
                     }
-                    <td class="text-end">@(entry.IsDirectory && string.IsNullOrEmpty(_listing.Path) ? FormatSize(entry.Size) : entry.IsDirectory ? "" : FormatSize(entry.Size))</td>
+                    <td class="text-end">@(entry.IsDirectory && string.IsNullOrEmpty(_listing.Path) ? L.FileSize(entry.Size) : entry.IsDirectory ? "" : L.FileSize(entry.Size))</td>
                     <td>@entry.LastModified?.LocalDateTime.ToString("dd/MM/yyyy HH:mm")</td>
                     <td class="text-end">
                         @if (!entry.IsDirectory)
                         {
-                            <button class="btn btn-sm btn-link p-0" disabled="@_busy" @onclick="() => Download(entry)">Télécharger</button>
+                            <button class="btn btn-sm btn-link p-0" disabled="@_busy" @onclick="() => Download(entry)">@L["devices.files.download"]</button>
                         }
                     </td>
                 </tr>
@@ -142,7 +142,7 @@
     private async Task Download(DeviceFileEntryDto entry)
     {
         _busy = true;
-        _status = $"Récupération de {entry.Name}…";
+        _status = L["devices.files.downloading", new { name = entry.Name }];
         try
         {
             var result = await CircuitConnection.DownloadDeviceFile(DeviceId, entry.FullPath);
@@ -179,10 +179,10 @@
             {
                 if (file.Size > AppConstants.MaxUploadFileSize)
                 {
-                    ToastService.ShowToast2($"{file.Name} : plus de {AppConstants.MaxUploadFileSize / 1000 / 1000} Mo, ignoré.", ToastType.Warning);
+                    ToastService.ShowToast2(L["devices.files.tooLarge", new { name = file.Name, max = AppConstants.MaxUploadFileSize / 1000 / 1000 }], ToastType.Warning);
                     continue;
                 }
-                _status = $"Envoi de {file.Name}…";
+                _status = L["devices.files.uploading", new { name = file.Name }];
                 StateHasChanged();
                 fileIds.Add(await DataService.AddSharedFile(file, User.OrganizationID, (_, _) => { }));
             }
@@ -195,7 +195,7 @@
             var result = await CircuitConnection.UploadFilesToDeviceFolder(DeviceId, folder, fileIds.ToArray());
             if (result.IsSuccess)
             {
-                ToastService.ShowToast2($"{fileIds.Count} fichier(s) envoyé(s).", ToastType.Success);
+                ToastService.ShowToast2(L["devices.files.uploaded", new { count = fileIds.Count }], ToastType.Success);
             }
             else
             {
@@ -209,12 +209,4 @@
         }
         await Load(folder);
     }
-
-    private static string FormatSize(long bytes) => bytes switch
-    {
-        >= 1_000_000_000 => $"{bytes / 1_000_000_000.0:0.#} Go",
-        >= 1_000_000 => $"{bytes / 1_000_000.0:0.#} Mo",
-        >= 1_000 => $"{bytes / 1_000.0:0.#} Ko",
-        _ => $"{bytes} o",
-    };
 }

@@ -16,16 +16,16 @@
             {
                 if (IsOutdated)
                 {
-                    <i class="oi oi-power-standby text-warning" title="Agent obsolète"></i>
+                    <i class="oi oi-power-standby text-warning" title="@L["devices.status.outdated"]"></i>
                 }
                 else
                 {
-                    <i class="oi oi-power-standby text-success" title="En ligne"></i>
+                    <i class="oi oi-power-standby text-success" title="@L["devices.status.online"]"></i>
                 }
             }
             else
             {
-                <i class="oi oi-power-standby text-danger" title="Hors ligne"></i>
+                <i class="oi oi-power-standby text-danger" title="@L["devices.status.offline"]"></i>
             }
         </div>
         <div class="overflow-hidden ms-2">
@@ -36,7 +36,7 @@
 
                 @if (!string.IsNullOrWhiteSpace(Device.AgentVersion))
                 {
-                    <span class="version-pill @(IsOutdated ? "outdated" : "")" title="@(IsOutdated ? "Agent obsolète" : "Version de l'agent")">@Device.AgentVersion</span>
+                    <span class="version-pill @(IsOutdated ? "outdated" : "")" title="@(IsOutdated ? L["devices.status.outdated"] : L["devices.field.agentVersion"])">@Device.AgentVersion</span>
                 }
             </div>
             
@@ -44,7 +44,7 @@
         <div class="text-end">
             @if (IsExpanded)
             {
-                <button class="btn btn-sm me-2" title="Ouvrir dans un nouvel onglet"
+                <button class="btn btn-sm me-2" title="@L["devices.card.openInNewTab"]"
                         @onclick:stopPropagation
                         @onclick="OpenDeviceDetails">
                     <i class="oi oi-external-link" style="font-size: 1.3em"></i>
@@ -71,7 +71,7 @@
         } 
         <div>
             <div class="field-label">
-                <label>Utilisateur</label>
+                <label>@L["devices.field.user"]</label>
             </div>
             <div>
                 @Device.CurrentUser
@@ -82,58 +82,58 @@
                 <DropdownButton DropDownMenuClass="dropdown-menu-end mb-2" ButtonClass="btn-primary">
                     <ButtonContent>
                         <i class="oi oi-bolt"></i>
-                        <span class="ms-2">Actions</span>
+                        <span class="ms-2">@L["devices.card.actions"]</span>
                     </ButtonContent>
                     <ChildListItems>
                         <li>
                             <button class="dropdown-item" @onclick="StartChat">
-                                <i class="oi oi-chat" title="Chat"></i>
-                                <span class="ms-2">Chat</span>
+                                <i class="oi oi-chat" title="@L["devices.action.chat"]"></i>
+                                <span class="ms-2">@L["devices.action.chat"]</span>
                             </button>
                         </li>
                         <li>
                             <button class="dropdown-item" @onclick="() => StartRemoteControl(false)">
-                                <i class="oi oi-laptop" title="Contrôle à distance"></i>
-                                <span class="ms-2">Contrôle à distance</span>
+                                <i class="oi oi-laptop" title="@L["devices.action.remoteControl"]"></i>
+                                <span class="ms-2">@L["devices.action.remoteControl"]</span>
                             </button>
                         </li>
                         <li>
                             <button class="dropdown-item" @onclick="() => StartRemoteControl(true)">
-                                <i class="oi oi-eye" title="Affichage seul"></i>
-                                <span class="ms-2">Affichage seul</span>
+                                <i class="oi oi-eye" title="@L["devices.action.viewOnly"]"></i>
+                                <span class="ms-2">@L["devices.action.viewOnly"]</span>
                             </button>
                         </li>
                         <li>
                             <button class="dropdown-item" @onclick="() => WakeDevice()">
-                                <i class="oi oi-power-standby" title="Réveiller l'appareil"></i>
-                                <span class="ms-2">Réveiller</span>
+                                <i class="oi oi-power-standby" title="@L["devices.action.wakeTitle"]"></i>
+                                <span class="ms-2">@L["devices.action.wake"]</span>
                             </button>
                         </li>
                         <li>
                             <FileInputButton ClassNames="dropdown-item btn btn-primary"
                                              OnChanged="OnFileInputChanged">
                                 <ButtonContent>
-                                    <i class="oi oi-data-transfer-upload" title="Envoyer un fichier"></i>
-                                    <span class="ms-2">Envoyer un fichier</span>
+                                    <i class="oi oi-data-transfer-upload" title="@L["devices.action.sendFile"]"></i>
+                                    <span class="ms-2">@L["devices.action.sendFile"]</span>
                                 </ButtonContent>
                             </FileInputButton>
                         </li>
                         <li>
                             <button class="dropdown-item" @onclick="OpenFileExplorer" disabled="@(!Device.IsOnline)">
-                                <i class="oi oi-folder" title="Fichiers du poste"></i>
-                                <span class="ms-2">Fichiers du poste</span>
+                                <i class="oi oi-folder" title="@L["devices.action.files"]"></i>
+                                <span class="ms-2">@L["devices.action.files"]</span>
                             </button>
                         </li>
                         <li>
                             <button class="dropdown-item" @onclick="UpdateAgent" disabled="@(!Device.IsOnline)">
-                                <i class="oi oi-cloud-download" title="Mettre à jour l'agent"></i>
-                                <span class="ms-2">Mettre à jour l'agent</span>
+                                <i class="oi oi-cloud-download" title="@L["devices.action.updateAgent"]"></i>
+                                <span class="ms-2">@L["devices.action.updateAgent"]</span>
                             </button>
                         </li>
                         <li>
                             <button class="dropdown-item bg-danger" @onclick="UninstallAgent">
-                                <i class="oi oi-delete" title="Désinstaller l'agent"></i>
-                                <span class="ms-2">Désinstaller l'agent</span>
+                                <i class="oi oi-delete" title="@L["devices.action.uninstallAgent"]"></i>
+                                <span class="ms-2">@L["devices.action.uninstallAgent"]</span>
                             </button>
                         </li>
                     </ChildListItems>
@@ -141,19 +141,19 @@
             </div>
 
             <div class="field-label">
-                <label>Système</label>
+                <label>@L["devices.field.platform"]</label>
             </div>
             <div>
                 @Device.Platform
             </div>
 
             <div class="field-label">
-                <label>Disque</label>
+                <label>@L["devices.field.disk"]</label>
                 <button class="btn btn-link p-0 m-0 expanded-visible"
                         style="font-size: 50%"
                         @onclick="ShowAllDisks" 
                         @onclick:stopPropagation>
-                    (tous)
+                    @L["devices.field.allDisks"]
                 </button>
             </div>
             <div class="gauge-cell">
@@ -162,15 +162,15 @@
             </div>
 
             <div class="field-label expanded-visible">
-                Stockage total
+                @L["devices.field.totalStorage"]
             </div>
             <div class="expanded-visible">
-                @(Device.TotalStorage) Go
+                @L["common.size.gigabytes", new { size = Device.TotalStorage }]
             </div>
 
 
             <div class="field-label">
-                <label>Mémoire</label>
+                <label>@L["devices.field.memory"]</label>
             </div>
             <div class="gauge-cell">
                 <span>@(MathHelper.GetFormattedPercent(Device.UsedMemoryPercent))</span>
@@ -178,23 +178,23 @@
             </div>
 
             <div class="field-label expanded-visible">
-                Mémoire totale
+                @L["devices.field.totalMemory"]
             </div>
             <div class="expanded-visible">
-                @(Device.TotalMemory) Go
+                @L["common.size.gigabytes", new { size = Device.TotalMemory }]
             </div>
 
             <div class="field-label">
-                <label>Allumé depuis</label>
+                <label>@L["devices.field.uptime"]</label>
             </div>
-            <div class="@DeviceUptime.CssClass(Uptime)" title="Depuis le dernier redémarrage (arrêter avec le démarrage rapide de Windows ne compte pas)">
-                @DeviceUptime.Format(Uptime)
+            <div class="@DeviceUptime.CssClass(Uptime)" title="@L["devices.field.uptimeTitle"]">
+                @DeviceUptime.Format(Uptime, L)
             </div>
 
             @if (IsExpanded)
             {
                 <div class="field-label">
-                    <label>CPU</label>
+                    <label>@L["devices.field.cpu"]</label>
                 </div>
                 <div>
                     @MathHelper.GetFormattedPercent(Device.CpuUtilization)
@@ -207,35 +207,35 @@
                 @if (IsExpanded)
                 {
                     <div class="field-label mt-2">
-                        ID de l'appareil
+                        @L["devices.field.deviceId"]
                     </div>
                     <div>
                         <input class="form-control" readonly value="@Device.ID" />
                     </div>
 
                     <div class="field-label mt-2">
-                        Version de l'agent
+                        @L["devices.field.agentVersion"]
                     </div>
                     <div>
                         <input class="form-control" readonly value="@Device.AgentVersion" />
                     </div>
 
                     <div class="field-label mt-2">
-                        Dernière connexion
+                        @L["devices.field.lastOnline"]
                     </div>
                     <div>
                         <input class="form-control" readonly value="@Device.LastOnline" />
                     </div>
 
                     <div class="field-label mt-2">
-                        IP publique
+                        @L["devices.field.publicIp"]
                     </div>
                     <div>
                         <input class="form-control" readonly value="@Device.PublicIP" />
                     </div>
 
                     <div class="field-label mt-2">
-                        Adresses MAC
+                        @L["devices.field.macAddresses"]
                     </div>
                     <div>
                         <input 
@@ -248,7 +248,7 @@
                         <DataAnnotationsValidator />
 
                         <div class="field-label mt-2">
-                            Alias
+                            @L["devices.field.alias"]
                         </div>
                         <div>
                             <InputText class="form-control" @bind-Value="@Device.Alias" />
@@ -256,11 +256,11 @@
                         </div>
 
                         <div class="field-label mt-2">
-                            Groupe
+                            @L["devices.field.group"]
                         </div>
                         <div>
                             <InputSelect @bind-Value="Device.DeviceGroupID" class="form-control">
-                                <option value="">Aucun</option>
+                                <option value="">@L["devices.group.none"]</option>
 
                                 @foreach (var group in _deviceGroups)
                                 {
@@ -271,7 +271,7 @@
                         </div>
 
                         <div class="field-label mt-2">
-                            Tags
+                            @L["devices.field.tags"]
                         </div>
                         <div>
                             <InputText @bind-Value="Device.Tags" class="form-control" />
@@ -279,7 +279,7 @@
                         </div>
 
                         <div class="field-label mt-2">
-                            Notes
+                            @L["devices.field.notes"]
                         </div>
                         <div>
                             <InputTextArea @bind-Value="Device.Notes" style="width:100%; height: 10em;"></InputTextArea>
@@ -291,7 +291,7 @@
                         </div>
 
                         <div class="text-end mt-2">
-                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            <button type="submit" class="btn btn-primary">@L["common.save"]</button>
                         </div>
                     </EditForm>
 

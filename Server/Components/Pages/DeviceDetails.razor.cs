@@ -90,11 +90,11 @@ public partial class DeviceDetails : AuthComponentBase
             return;
         }
 
-        var result = await JsInterop.Confirm("Supprimer les journaux de l'agent sur ce poste ?");
+        var result = await JsInterop.Confirm(L["devices.details.logs.confirmDelete"]);
         if (result)
         {
             await CircuitConnection.DeleteRemoteLogs(_device.ID);
-            ToastService.ShowToast("Commande de suppression envoyée.");
+            ToastService.ShowToast(L["devices.details.logs.deleteSent"]);
         }
     }
 
@@ -165,7 +165,7 @@ public partial class DeviceDetails : AuthComponentBase
     {
         if (string.IsNullOrWhiteSpace(source))
         {
-            return "(none)";
+            return L["devices.details.scripts.empty"];
         }
 
         if (source.Length <= stringLength)
@@ -196,8 +196,8 @@ public partial class DeviceDetails : AuthComponentBase
             _device.DeviceGroupID,
             _device.Notes);
 
-        _alertMessage = "Détails de l'appareil enregistrés.";
-        ToastService.ShowToast("Détails de l'appareil enregistrés.");
+        _alertMessage = L["devices.details.saved"];
+        ToastService.ShowToast(_alertMessage);
 
         return Task.CompletedTask;
     }
@@ -219,7 +219,7 @@ public partial class DeviceDetails : AuthComponentBase
         {
             builder.AddMarkupContent(0, $"<div style='white-space: pre'>{disksString}</div>");
         }
-        ModalService.ShowModal($"Disques de {_device.DeviceName}", modalBody);
+        ModalService.ShowModal(L["devices.disks.title", new { device = _device.DeviceName }], modalBody);
     }
 
     private void ShowFullScriptOutput(ScriptResult result)
@@ -233,14 +233,14 @@ public partial class DeviceDetails : AuthComponentBase
             // Entrée et sortie viennent du poste : encodage HTML obligatoire, sinon </textarea><script> sort de la zone.
             static string E(string? value) => System.Net.WebUtility.HtmlEncode(value ?? string.Empty);
 
-            builder.AddMarkupContent(0, "<h5>Entrée</h5>");
+            builder.AddMarkupContent(0, $"<h5>{E(L["devices.details.scripts.input"])}</h5>");
             builder.AddMarkupContent(1, $"<textarea readonly style=\"{textareaStyle}\">{E(result.ScriptInput)}</textarea>");
-            builder.AddMarkupContent(2, "<h5 class=\"mt-3\">Sortie standard</h5>");
+            builder.AddMarkupContent(2, $"<h5 class=\"mt-3\">{E(L["devices.details.scripts.standardOutput"])}</h5>");
             builder.AddMarkupContent(3, $"<textarea readonly style=\"{textareaStyle}\">{E(output)}</textarea>");
-            builder.AddMarkupContent(4, "<h5 class=\"mt-3\">Sortie d'erreur</h5>");
+            builder.AddMarkupContent(4, $"<h5 class=\"mt-3\">{E(L["devices.details.scripts.errorOutput"])}</h5>");
             builder.AddMarkupContent(5, $"<textarea readonly style=\"{textareaStyle}\">{E(error)}</textarea>");
         }
 
-        ModalService.ShowModal("Entrée et sortie du script", outputModal);
+        ModalService.ShowModal(L["devices.details.scripts.modalTitle"], outputModal);
     }
 }

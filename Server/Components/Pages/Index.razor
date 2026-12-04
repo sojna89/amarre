@@ -6,15 +6,15 @@
         <div class="jumbotron">
             <h3 class="display-4">Amarre</h3>
             <p class="lead">
-                Une solution d'assistance à distance open source.
+                @L["home.tagline"]
             </p>
             <hr class="my-4">
             <p class="lead">
-                <a class="btn btn-primary btn-lg me-2" href="Account/Login" role="button">Connexion</a>
+                <a class="btn btn-primary btn-lg me-2" href="Account/Login" role="button">@L["home.login"]</a>
 
                 @if (_isRegistrationEnabled)
                 {
-                    <a class="btn btn-primary btn-lg" href="Account/Register" role="button">Inscription</a>
+                    <a class="btn btn-primary btn-lg" href="Account/Register" role="button">@L["home.register"]</a>
                 }
             </p>
         </div>

@@ -6,6 +6,10 @@ using System.Text.Json.Serialization;
 
 namespace Remotely.Shared.Entities;
 
+/// <remarks>
+/// Noms affichés dans l'interface : clés <c>model.Device.*</c> de <c>locales/*.json</c>.
+/// Les <c>[Display(Name = …)]</c> ne servent plus qu'aux messages de validation de .NET et de repli.
+/// </remarks>
 public class Device
 {
 

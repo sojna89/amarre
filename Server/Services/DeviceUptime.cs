@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Localization;
+using Remotely.Server.Services.Localization;
 using Remotely.Shared.Entities;
 
 namespace Remotely.Server.Services;
@@ -24,13 +26,8 @@ public static class DeviceUptime
 
     public static bool IsLong(Device device, DateTimeOffset now) => Get(device, now) >= Long;
 
-    public static string Format(TimeSpan? uptime) => uptime switch
-    {
-        null => "—",
-        { TotalDays: >= 1 } u => $"{(int)u.TotalDays} j",
-        { TotalHours: >= 1 } u => $"{(int)u.TotalHours} h",
-        { } u => $"{(int)u.TotalMinutes} min",
-    };
+    public static string Format(TimeSpan? uptime, IStringLocalizer localizer) =>
+        uptime is { } value ? localizer.Duration(value) : "—";
 
     public static string CssClass(TimeSpan? uptime) =>
         uptime >= VeryLong ? "text-danger fw-semibold" :

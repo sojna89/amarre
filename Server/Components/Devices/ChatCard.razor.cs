@@ -57,7 +57,7 @@ public partial class ChatCard : AuthComponentBase
         {
             session.ChatHistory.Enqueue(new ChatHistoryItem()
             {
-                Message = $"{Session.DeviceName} s'est déconnecté.",
+                Message = L["devices.chat.disconnected", new { device = Session.DeviceName }],
                 Origin = ChatHistoryItemOrigin.System
             });
         }

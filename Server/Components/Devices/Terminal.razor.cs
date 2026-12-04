@@ -76,7 +76,7 @@ public partial class Terminal : AuthComponentBase, IDisposable
 
             await CircuitConnection.RunScript(CardStore.SelectedDevices, script.Id, scriptRun.Id, ScriptInputType.OneTimeScript, false);
 
-            ToastService.ShowToast($"Exécution du script sur {scriptRun.Devices.Count} appareil(s).");
+            ToastService.ShowToast(L["devices.terminal.running", new { count = scriptRun.Devices.Count }]);
         });
 
     [Inject]
@@ -144,7 +144,7 @@ public partial class Terminal : AuthComponentBase, IDisposable
         }
 
         TerminalStore.AddTerminalLine(
-            $"Complétions pour {deviceResult.Value.DeviceName}",
+            L["devices.terminal.completionsFor", new { device = deviceResult.Value.DeviceName }],
             className: "font-weight-bold");
 
         foreach (var match in completionMatches)
@@ -165,7 +165,7 @@ public partial class Terminal : AuthComponentBase, IDisposable
             var devices = CardStore.SelectedDevices.ToArray();
             if (devices.Length == 0)
             {
-                ToastService.ShowToast("Sélectionnez au moins un appareil.", classString: "bg-warning");
+                ToastService.ShowToast(L["devices.terminal.selectDevice"], classString: "bg-warning");
                 return;
             }
             CircuitConnection.ExecuteCommandOnAgent(_shell, InputText, devices);
@@ -195,13 +195,13 @@ public partial class Terminal : AuthComponentBase, IDisposable
         {
             if (_shell != ScriptingShell.PSCore && _shell != ScriptingShell.WinPS)
             {
-                ToastService.ShowToast("La complétion par Tab nécessite PowerShell.", classString: "bg-warning");
+                ToastService.ShowToast(L["devices.terminal.tabNeedsPowerShell"], classString: "bg-warning");
                 return;
             }
 
             if (!CardStore.SelectedDevices.Any())
             {
-                ToastService.ShowToast("Aucun appareil sélectionné.", classString: "bg-warning");
+                ToastService.ShowToast(L["devices.terminal.noDeviceSelected"], classString: "bg-warning");
                 return;
             }
 
@@ -276,13 +276,13 @@ public partial class Terminal : AuthComponentBase, IDisposable
         var quickScripts = await DataService.GetQuickScripts(User.Id);
         if (quickScripts.Count == 0)
         {
-            ToastService.ShowToast("Aucun script rapide enregistré.", classString: "bg-warning");
+            ToastService.ShowToast(L["devices.terminal.noQuickScripts"], classString: "bg-warning");
             return;
         }
 
         if (!CardStore.SelectedDevices.Any())
         {
-            ToastService.ShowToast("Sélectionnez au moins un appareil.", classString: "bg-warning");
+            ToastService.ShowToast(L["devices.terminal.selectDevice"], classString: "bg-warning");
             return;
         }
 
@@ -295,28 +295,19 @@ public partial class Terminal : AuthComponentBase, IDisposable
             builder.CloseComponent();
         }
 
-        await ModalService.ShowModal("Scripts rapides", showModal);
+        await ModalService.ShowModal(L["devices.terminal.quickScripts"], showModal);
     }
 
     private void ShowTerminalHelp()
     {
-        ModalService.ShowModal("Aide du terminal",
+        ModalService.ShowModal(L["devices.terminal.help.title"],
         [
-            "Les commandes saisies s'exécutent sur tous les appareils sélectionnés.",
-
-            "La complétion est disponible pour PowerShell Core (PSCore) et Windows PowerShell (WinPS). Tab et Maj + Tab " +
-            "font défiler les propositions. Ctrl + Espace les affiche toutes.",
-
-            "Si plusieurs appareils sont sélectionnés, la complétion des chemins de fichiers et de dossiers " +
-            "utilise le système de fichiers du premier.",
-
-            "PowerShell Core est multiplateforme et disponible sur tous les systèmes. Bash est disponible " +
-            "sous Windows si WSL (sous-système Windows pour Linux) est installé.",
-
-            "Les flèches haut et bas parcourent l'historique des commandes. Ctrl + Q vide la fenêtre de sortie.",
-
-            "Remarque : la première commande ou complétion PS Core prend quelques secondes, le temps que le service " +
-            "démarre sur l'appareil distant."
+            L["devices.terminal.help.selectedDevices"],
+            L["devices.terminal.help.completion"],
+            L["devices.terminal.help.completionPaths"],
+            L["devices.terminal.help.shells"],
+            L["devices.terminal.help.history"],
+            L["devices.terminal.help.firstRun"],
         ]);
     }
 

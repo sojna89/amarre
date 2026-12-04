@@ -40,7 +40,7 @@ public partial class EditDeviceGroup : AuthComponentBase
             }
             else
             {
-                ToastService.ShowToast("Utilisateur ajouté au groupe.");
+                ToastService.ShowToast(L["editDeviceGroup.toast.added"]);
             }
 
         }
@@ -49,11 +49,11 @@ public partial class EditDeviceGroup : AuthComponentBase
             var result = await DataService.RemoveUserFromDeviceGroup(EditUser.OrganizationID, group.ID, EditUser.Id);
             if (!result)
             {
-                ToastService.ShowToast("Échec du retrait du groupe.", classString: "bg-warning");
+                ToastService.ShowToast(L["editDeviceGroup.toast.removeFailed"], classString: "bg-warning");
             }
             else
             {
-                ToastService.ShowToast("Utilisateur retiré du groupe.");
+                ToastService.ShowToast(L["editDeviceGroup.toast.removed"]);
             }
         }
     }

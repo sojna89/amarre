@@ -1,0 +1,65 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Remotely.Server.Services.Localization;
+using Remotely.Shared.Entities;
+using Remotely.Shared.Models;
+using System;
+using System.Globalization;
+
+namespace Remotely.Server.Tests.Localization;
+
+[TestClass]
+public class LocalizerExtensionsTests
+{
+    private static readonly Microsoft.Extensions.Localization.IStringLocalizer L = RepoLocalizer.French;
+
+    [TestMethod]
+    public void DisplayName_UsesModelKey_ThenDisplayAttribute_ThenPropertyName()
+    {
+        Assert.AreEqual("Version de l'agent", L.DisplayName(typeof(Device).GetProperty(nameof(Device.AgentVersion))!));
+        // Sans clé model.RemotelyUserOptions.* : le [Display(Name = …)] de la propriété.
+        Assert.AreEqual("Display Name", L.DisplayName(typeof(RemotelyUserOptions).GetProperty(nameof(RemotelyUserOptions.DisplayName))!));
+        Assert.AreEqual(nameof(Device.ID), L.DisplayName(typeof(Device).GetProperty(nameof(Device.ID))!));
+    }
+
+    [TestMethod]
+    public void Label_AddsFrenchColon()
+    {
+        Assert.AreEqual("Alias :", L.Label("devices.field.alias"));
+    }
+
+    [TestMethod]
+    [DataRow(512L, "512 o")]
+    [DataRow(1_500L, "1.5 Ko")]
+    [DataRow(2_000_000L, "2 Mo")]
+    [DataRow(12_345_678_901L, "12.3 Go")]
+    public void FileSize_SameAsBeforeTranslation(long bytes, string expected)
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            // Culture du serveur dans l'image Docker (aucune variable LANG).
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            Assert.AreEqual(expected, L.FileSize(bytes));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [TestMethod]
+    public void Plurals_FrenchCountsZeroAndOneAsSingular()
+    {
+        Assert.AreEqual("Suppression : 1 poste.", L["devices.toast.removed", new { count = 1 }].Value);
+        Assert.AreEqual("Suppression : 3 postes.", L["devices.toast.removed", new { count = 3 }].Value);
+        Assert.AreEqual("0 poste déplacé dans « Compta ».", L["devices.toast.moved", new { count = 0, group = "Compta" }].Value);
+    }
+
+    [TestMethod]
+    public void Duration_UsesLargestUnit()
+    {
+        Assert.AreEqual("3 j", L.Duration(TimeSpan.FromDays(3.9)));
+        Assert.AreEqual("5 h", L.Duration(TimeSpan.FromHours(5.5)));
+        Assert.AreEqual("0 min", L.Duration(TimeSpan.FromSeconds(30)));
+    }
+}

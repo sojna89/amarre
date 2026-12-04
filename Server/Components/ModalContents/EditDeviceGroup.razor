@@ -2,7 +2,7 @@
 @inherits AuthComponentBase 
 
 <h5>
-    Modification de @EditUser?.UserName
+    @L["editDeviceGroup.title", new { userName = EditUser?.UserName }]
 </h5>
 
 @foreach (var group in DeviceGroups ?? Array.Empty<DeviceGroup>())
