@@ -1,7 +1,9 @@
+using Microsoft.Extensions.Localization;
 using Remotely.Server.Enums;
 using Remotely.Server.Filters;
 using Remotely.Server.Models;
 using Remotely.Server.Services;
+using Remotely.Server.Services.Localization;
 using Remotely.Shared.Interfaces;
 using Remotely.Shared.Models;
 using Microsoft.AspNetCore.SignalR;
@@ -20,6 +22,7 @@ public class ViewerHub : Hub<IViewerHubClient>
     private readonly ISessionRecordingSink _sessionRecordingSink;
     private readonly IRemoteControlSessionCache _desktopSessionCache;
     private readonly ILogger<ViewerHub> _logger;
+    private readonly IStringLocalizer _localizer;
     private readonly IDesktopStreamCache _streamCache;
     private readonly IOtpProvider _otpProvider;
 
@@ -31,7 +34,8 @@ public class ViewerHub : Hub<IViewerHubClient>
         ISessionRecordingSink sessionRecordingSink,
         IDataService dataService,
         IOtpProvider otpProvider,
-        ILogger<ViewerHub> logger)
+        ILogger<ViewerHub> logger,
+        IStringLocalizer localizer)
     {
         _desktopSessionCache = desktopSessionCache;
         _streamCache = streamCache;
@@ -41,6 +45,7 @@ public class ViewerHub : Hub<IViewerHubClient>
         _sessionRecordingSink = sessionRecordingSink;
         _otpProvider = otpProvider;
         _logger = logger;
+        _localizer = localizer;
     }
 
     private string RequesterDisplayName
@@ -85,7 +90,7 @@ public class ViewerHub : Hub<IViewerHubClient>
         {
             if (SessionInfo.Mode != RemoteControlMode.Unattended)
             {
-                return Result.Fail("Disponible uniquement en mode sans surveillance.");
+                return Result.Fail(_localizer["hubs.viewer.unattendedOnly"]);
             }
 
             SessionInfo.ViewerList.Remove(Context.ConnectionId);
@@ -113,7 +118,7 @@ public class ViewerHub : Hub<IViewerHubClient>
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while changing Windows session.");
-            return Result.Fail("Erreur lors du changement de session Windows.");
+            return Result.Fail(_localizer["hubs.viewer.changeSessionFailed"]);
         }
     }
 
@@ -127,7 +132,7 @@ public class ViewerHub : Hub<IViewerHubClient>
         if (!sessionResult.IsSuccess)
         {
             _logger.LogError("Timed out while waiting for desktop stream.");
-            await Clients.Caller.ShowMessage("Délai de la demande dépassé");
+            await Clients.Caller.ShowMessage(_localizer["hubs.viewer.timedOut"]);
             yield break;
         }
 
@@ -200,7 +205,7 @@ public class ViewerHub : Hub<IViewerHubClient>
             _logger.LogWarning(
                 "Viewer hub connection refused (authentication required). IP: {ip}",
                 httpContext?.Connection.RemoteIpAddress);
-            throw new HubException("Échec d'autorisation.");
+            throw new HubException(_localizer["result.authorizationFailed"]);
         }
 
         await base.OnConnectedAsync();
@@ -234,20 +239,20 @@ public class ViewerHub : Hub<IViewerHubClient>
     {
         if (string.IsNullOrWhiteSpace(sessionId))
         {
-            return Result.Fail("L'ID de session est vide.");
+            return Result.Fail(_localizer["hubs.viewer.sessionIdEmpty"]);
         }
 
         var limiterKey = Context.UserIdentifier ?? $"ip:{Context.GetHttpContext()?.Connection.RemoteIpAddress}";
         if (_sessionLookupFailures.IsBlocked(limiterKey))
         {
             _logger.LogWarning("Too many failed session lookups.  Key: {key}.", limiterKey);
-            return Result.Fail("Trop d'essais : réessayez dans quelques minutes.");
+            return Result.Fail(_localizer["hubs.viewer.tooManyAttempts"]);
         }
 
         if (!_desktopSessionCache.TryGetValue(sessionId, out var session))
         {
             _sessionLookupFailures.TryRecord(limiterKey);
-            return Result.Fail("ID de session introuvable.");
+            return Result.Fail(_localizer["hubs.viewer.sessionIdNotFound"]);
         }
 
         if (session.Mode == RemoteControlMode.Unattended &&
@@ -261,7 +266,7 @@ public class ViewerHub : Hub<IViewerHubClient>
                 sessionId,
                 requesterName,
                 Context.ConnectionId);
-            return Result.Fail("Échec d'autorisation.");
+            return Result.Fail(_localizer["result.authorizationFailed"]);
         }
 
         SessionInfo = session;
@@ -309,7 +314,7 @@ public class ViewerHub : Hub<IViewerHubClient>
 
                 if (result != Shared.Enums.PromptForAccessResult.Accepted)
                 {
-                    return Result.Fail($"Demande d'accès refusée. Raison : {result}");
+                    return Result.Fail(_localizer["hubs.viewer.accessDenied", new { reason = _localizer.EnumValue(result) }]);
                 }
             }
 

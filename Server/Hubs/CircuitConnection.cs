@@ -1,4 +1,5 @@
-﻿using Remotely.Server.Services;
+﻿using Microsoft.Extensions.Localization;
+using Remotely.Server.Services;
 using Remotely.Shared.Helpers;
 using Bitbound.SimpleMessenger;
 using Microsoft.AspNetCore.Components.Server.Circuits;
@@ -78,6 +79,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
     private readonly IRemoteControlSessionCache _remoteControlSessionCache;
     private readonly IExpiringTokenService _expiringTokenService;
     private readonly ILogger<CircuitConnection> _logger;
+    private readonly IStringLocalizer _localizer;
     private readonly IAgentHubSessionCache _agentSessionCache;
     private readonly IMessenger _messenger;
     private readonly IToastService _toastService;
@@ -94,7 +96,8 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         IRemoteControlSessionCache remoteControlSessionCache,
         IAgentHubSessionCache agentSessionCache,
         IMessenger messenger,
-        ILogger<CircuitConnection> logger)
+        ILogger<CircuitConnection> logger,
+        IStringLocalizer localizer)
     {
         _dataService = dataService;
         _agentHubContext = agentHubContext;
@@ -107,6 +110,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         _agentSessionCache = agentSessionCache;
         _messenger = messenger;
         _logger = logger;
+        _localizer = localizer;
     }
 
 
@@ -124,7 +128,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         var (canAccess, key) = CanAccessDevice(deviceId);
         if (!canAccess)
         {
-            _toastService.ShowToast("Accès refusé.", classString: "bg-warning");
+            _toastService.ShowToast(_localizer["result.accessDenied"], classString: "bg-warning");
             return Task.CompletedTask;
         }
 
@@ -187,7 +191,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         var (canAccess, key) = CanAccessDevice(deviceId);
         if (!canAccess)
         {
-            _toastService.ShowToast("Accès refusé.", classString: "bg-warning");
+            _toastService.ShowToast(_localizer["result.accessDenied"], classString: "bg-warning");
             return Task.CompletedTask;
         }
 
@@ -210,7 +214,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
             var userResult = await _authService.GetUser();
             if (!userResult.IsSuccess)
             {
-                _toastService.ShowToast2("Échec d'autorisation.", Enums.ToastType.Error);
+                _toastService.ShowToast2(_localizer["result.authorizationFailed"], Enums.ToastType.Error);
                 return;
             }
             User = userResult.Value;
@@ -241,13 +245,13 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         if (!_agentSessionCache.TryGetByDeviceId(deviceId, out var targetDevice))
         {
             var message = new DisplayNotificationMessage(
-                 "L'appareil sélectionné n'est pas en ligne.",
-                 "Appareil hors ligne.",
+                 _localizer["circuit.deviceOffline.message"],
+                 _localizer["circuit.deviceOffline.title"],
                  "bg-warning");
 
             await _messenger.Send(message, ConnectionId);
 
-            return Result.Fail<RemoteControlSession>("L'appareil n'est pas en ligne.");
+            return Result.Fail<RemoteControlSession>(_localizer["circuit.deviceOffline.result"]);
         }
 
 
@@ -258,19 +262,19 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
                 "Remote control attempted by unauthorized user.  Device ID: {deviceId}.  User Name: {userName}.",
                 deviceId,
                 User.UserName);
-            return Result.Fail<RemoteControlSession>("Non autorisé.");
+            return Result.Fail<RemoteControlSession>(_localizer["common.unauthorized"]);
 
         }
 
         if (!_agentSessionCache.TryGetConnectionId(targetDevice.ID, out var serviceConnectionId))
         {
             var message = new DisplayNotificationMessage(
-                "Connexion de l'agent introuvable.",
-                "Connexion de l'agent introuvable.",
+                _localizer["circuit.agentConnectionNotFound"],
+                _localizer["circuit.agentConnectionNotFound"],
                 "bg-warning");
             
             await _messenger.Send(message, ConnectionId);
-            return Result.Fail<RemoteControlSession>("Connexion de l'agent introuvable.");
+            return Result.Fail<RemoteControlSession>(_localizer["circuit.agentConnectionNotFound"]);
         }
 
         var sessionId = Guid.NewGuid();
@@ -384,20 +388,20 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         if (!_agentSessionCache.TryGetByDeviceId(deviceId, out var device) ||
             !_agentSessionCache.TryGetConnectionId(deviceId, out var connectionId))
         {
-            _toastService.ShowToast("Appareil introuvable.");
+            _toastService.ShowToast(_localizer["result.deviceNotFound"]);
             return;
         }
 
         if (device.OrganizationID != User.OrganizationID)
         {
-            _toastService.ShowToast("Non autorisé.");
+            _toastService.ShowToast(_localizer["common.unauthorized"]);
             return;
         }
 
         var orgResult = await _dataService.GetOrganizationNameByUserName($"{User.UserName}");
         if (!orgResult.IsSuccess)
         {
-            _toastService.ShowToast2("Organisation introuvable.", Enums.ToastType.Warning);
+            _toastService.ShowToast2(_localizer["result.organizationNotFound"], Enums.ToastType.Warning);
             return;
         }
 
@@ -444,14 +448,14 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
     // Délai des appels de l'explorateur de fichiers ; un agent antérieur à la 1.27 ne répond pas.
     private static readonly TimeSpan DeviceFileTimeout = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan DeviceFileTransferTimeout = TimeSpan.FromMinutes(10);
-    private const string AgentTooOld = "Le poste ne répond pas : agent injoignable ou antérieur à la 1.27.";
+    private string AgentTooOld => _localizer["circuit.agentTooOld"];
 
     public async Task<Result<DeviceFileListDto>> ListDeviceDirectory(string deviceId, string path)
     {
         var (canAccess, connectionId) = CanAccessDevice(deviceId);
         if (!canAccess)
         {
-            return Result.Fail<DeviceFileListDto>("Appareil introuvable ou accès refusé.");
+            return Result.Fail<DeviceFileListDto>(_localizer["result.deviceNotFoundOrDenied"]);
         }
 
         try
@@ -473,7 +477,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         var (canAccess, connectionId) = CanAccessDevice(deviceId);
         if (!canAccess)
         {
-            return Result.Fail<string>("Appareil introuvable ou accès refusé.");
+            return Result.Fail<string>(_localizer["result.deviceNotFoundOrDenied"]);
         }
 
         _logger.LogInformation("File explorer: {username} downloads {path} from device {deviceId}.", User.UserName, path, deviceId);
@@ -492,7 +496,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
             }
             return scope.UploadedFileId is { } fileId
                 ? Result.Ok(fileId)
-                : Result.Fail<string>("Fichier non reçu par le serveur.");
+                : Result.Fail<string>(_localizer["circuit.fileNotReceived"]);
         }
         catch (Exception ex)
         {
@@ -506,7 +510,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         var (canAccess, connectionId) = CanAccessDevice(deviceId);
         if (!canAccess)
         {
-            return Result.Fail("Appareil introuvable ou accès refusé.");
+            return Result.Fail(_localizer["result.deviceNotFoundOrDenied"]);
         }
 
         _logger.LogInformation("File explorer: {username} sends {count} file(s) to {folder} on device {deviceId}.",
@@ -555,8 +559,8 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
             if (tags.Length > 200)
             {
                 var message = new DisplayNotificationMessage(
-                     $"Les étiquettes sont limitées à 200 caractères ({tags.Length} saisis).",
-                    "200 caractères au plus.",
+                     _localizer["circuit.tagsTooLong.message", new { count = tags.Length }],
+                    _localizer["circuit.tagsTooLong.title"],
                     "bg-warning");
 
                 await _messenger.Send(message, ConnectionId);
@@ -566,8 +570,8 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
             await _dataService.UpdateTags(deviceID, tags);
 
             var successMessage = new DisplayNotificationMessage(
-                "Appareil mis à jour.",
-                "Appareil mis à jour.",
+                _localizer["circuit.deviceUpdated"],
+                _localizer["circuit.deviceUpdated"],
                 "bg-success");
 
             await _messenger.Send(successMessage, ConnectionId);
@@ -580,7 +584,7 @@ public class CircuitConnection : CircuitHandler, ICircuitConnection
         {
             if (!_dataService.DoesUserHaveAccessToDevice(device.ID, User.Id))
             {
-                return Result.Fail("Non autorisé.");
+                return Result.Fail(_localizer["common.unauthorized"]);
             }
 
             var availableDevices = _agentSessionCache

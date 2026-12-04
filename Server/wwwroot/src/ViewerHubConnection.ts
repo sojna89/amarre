@@ -1,3 +1,4 @@
+import { t } from "./I18n.js";
 import * as UI from "./UI.js";
 import { ViewerApp } from "./App.js";
 import { CursorInfo } from "./Models/CursorInfo.js";
@@ -45,13 +46,13 @@ export class ViewerHubConnection {
         }).catch(err => {
             console.error(err.toString());
             console.log("Connexion fermée.");
-            UI.StatusMessage.textContent = `Connection error: ${err.message}`;
+            UI.StatusMessage.textContent = t("viewer.status.connectionError", { message: err.message });
             UI.ToggleConnectUI(true);
         });
 
         this.Connection.onclose(() => {
             if (!UI.StatusMessage.innerText) {
-                UI.SetStatusMessage("Connexion fermée.");
+                UI.SetStatusMessage(t("viewer.status.connectionClosed"));
             }
             UI.ToggleConnectUI(true);
         });
@@ -139,7 +140,7 @@ export class ViewerHubConnection {
                 complete: () => {
                     streamingState.StreamEnded = true;
                     if (!UI.StatusMessage.innerText) {
-                        UI.SetStatusMessage("Flux terminé.");
+                        UI.SetStatusMessage(t("viewer.status.streamEnded"));
                     }
                     ViewerApp.SessionRecorder.Stop();
                     UI.ToggleConnectUI(true);
@@ -148,7 +149,7 @@ export class ViewerHubConnection {
                     console.warn(err);
                     streamingState.StreamEnded = true;
                     if (!UI.StatusMessage.innerText) {
-                        UI.SetStatusMessage("Flux terminé.");
+                        UI.SetStatusMessage(t("viewer.status.streamEnded"));
                     }
                     ViewerApp.SessionRecorder.Stop();
                     UI.ToggleConnectUI(true);
@@ -165,33 +166,33 @@ export class ViewerHubConnection {
 
         hubConnection.on("ConnectionFailed", () => {
             UI.ConnectButton.removeAttribute("disabled");
-            UI.ConnectButton.innerText = "Se connecter";
-            UI.SetStatusMessage("Connexion échouée ou refusée.");
-            ShowToast("Connexion échouée. Reconnectez-vous.");
+            UI.ConnectButton.innerText = t("viewer.connect.button");
+            UI.SetStatusMessage(t("viewer.status.connectionFailed"));
+            ShowToast(t("viewer.toast.connectionFailed"));
             this.Connection.stop();
         });
         hubConnection.on("ReconnectFailed", () => {
             UI.ConnectButton.removeAttribute("disabled");
-            UI.ConnectButton.innerText = "Se connecter";
-            UI.SetStatusMessage("Reconnexion impossible.");
-            ShowToast("Reconnexion impossible.");
+            UI.ConnectButton.innerText = t("viewer.connect.button");
+            UI.SetStatusMessage(t("viewer.status.reconnectFailed"));
+            ShowToast(t("viewer.status.reconnectFailed"));
             this.Connection.stop();
         });
         hubConnection.on("ConnectionRequestDenied", () => {
-            UI.ConnectButton.innerText = "Se connecter";
+            UI.ConnectButton.innerText = t("viewer.connect.button");
             this.Connection.stop();
-            UI.SetStatusMessage("Demande de connexion refusée.");
-            ShowToast("Demande de connexion refusée.");
+            UI.SetStatusMessage(t("viewer.status.requestDenied"));
+            ShowToast(t("viewer.status.requestDenied"));
         });
         hubConnection.on("ViewerRemoved", () => {
             UI.ConnectButton.removeAttribute("disabled");
-            UI.ConnectButton.innerText = "Se connecter";
-            UI.SetStatusMessage("La session a été arrêtée par votre correspondant.");
-            ShowToast("Session terminée");
+            UI.ConnectButton.innerText = t("viewer.connect.button");
+            UI.SetStatusMessage(t("viewer.status.sessionStopped"));
+            ShowToast(t("viewer.toast.sessionEnded"));
             this.Connection.stop();
         });
         hubConnection.on("ScreenCasterDisconnected", () => {
-            UI.SetStatusMessage("Le poste distant s'est déconnecté.");
+            UI.SetStatusMessage(t("viewer.status.remoteDisconnected"));
             this.Connection.stop();
         });
         hubConnection.on("RelaunchedScreenCasterReady", (newSessionId: string, newAccessKey: string) => {
@@ -205,8 +206,8 @@ export class ViewerHubConnection {
         });
 
         hubConnection.on("Reconnecting", () => {
-            UI.SetStatusMessage("Reconnexion…");
-            ShowToast("Reconnexion…");
+            UI.SetStatusMessage(t("viewer.status.reconnecting"));
+            ShowToast(t("viewer.status.reconnecting"));
         });
 
         hubConnection.on("CursorChange", (cursor: CursorInfo) => {

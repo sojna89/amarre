@@ -1,4 +1,5 @@
-﻿import { ViewerApp } from "./App.js";
+﻿import { t } from "./I18n.js";
+import { ViewerApp } from "./App.js";
 import { ShowToast } from "./UI.js";
 
 export class ClipboardWatcher {
@@ -38,7 +39,7 @@ export class ClipboardWatcher {
             if (this.NewClipboardText == text) {
                 this.NewClipboardText = null;
             }
-            ShowToast("Presse-papier mis à jour.");
+            ShowToast(t("viewer.toast.clipboardUpdated"));
         }
         catch {
             // On garde le texte en attente.

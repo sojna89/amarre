@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Localization;
 using Remotely.Server.Enums;
 using Remotely.Server.Models;
 using Remotely.Server.Services;
@@ -12,6 +13,7 @@ public class DesktopHub : Hub<IDesktopHubClient>
 {
     private readonly IAgentHubSessionCache _agentCache;
     private readonly ILogger<DesktopHub> _logger;
+    private readonly IStringLocalizer _localizer;
     private readonly IRemoteControlSessionCache _sessionCache;
     private readonly IDesktopStreamCache _streamCache;
     private readonly IHubContext<ViewerHub, IViewerHubClient> _viewerHub;
@@ -23,7 +25,8 @@ public class DesktopHub : Hub<IDesktopHubClient>
         IAgentHubSessionCache agentCache,
         IHubContext<AgentHub, IAgentHubClient> agentHub,
         IHubContext<ViewerHub, IViewerHubClient> viewerHub,
-        ILogger<DesktopHub> logger)
+        ILogger<DesktopHub> logger,
+        IStringLocalizer localizer)
     {
         _sessionCache = sessionCache;
         _agentCache = agentCache;
@@ -31,6 +34,7 @@ public class DesktopHub : Hub<IDesktopHubClient>
         _viewerHub = viewerHub;
         _agentHub = agentHub;
         _logger = logger;
+        _localizer = localizer;
     }
 
     private RemoteControlSession SessionInfo
@@ -111,7 +115,7 @@ public class DesktopHub : Hub<IDesktopHubClient>
     public async Task NotifySessionChanged(SessionSwitchReasonEx reason, int currentSessionId)
     {
         SessionInfo.StreamerState = StreamerState.ChangingSessions | StreamerState.DisconnectExpected;
-        await _viewerHub.Clients.Clients(ViewerList).ShowMessage("Changement de session");
+        await _viewerHub.Clients.Clients(ViewerList).ShowMessage(_localizer["hubs.desktop.switchingSession"]);
         await NotifySessionChangedImpl(reason, currentSessionId);
     }
 
@@ -121,12 +125,12 @@ public class DesktopHub : Hub<IDesktopHubClient>
         {
             case SessionEndReasonsEx.Logoff:
                 SessionInfo.StreamerState = StreamerState.WindowsLoggingOff | StreamerState.DisconnectExpected;
-                await _viewerHub.Clients.Clients(ViewerList).ShowMessage("Fin de la session Windows");
+                await _viewerHub.Clients.Clients(ViewerList).ShowMessage(_localizer["hubs.desktop.windowsSessionEnded"]);
                 await NotifySessionChangedImpl(SessionSwitchReasonEx.SessionLogoff, -1);
                 break;
             case SessionEndReasonsEx.SystemShutdown:
                 SessionInfo.StreamerState = StreamerState.WindowsShuttingDown | StreamerState.DisconnectExpected;
-                await _viewerHub.Clients.Clients(ViewerList).ShowMessage("En attente du redémarrage de l'appareil");
+                await _viewerHub.Clients.Clients(ViewerList).ShowMessage(_localizer["hubs.desktop.waitingForRestart"]);
                 break;
             default:
                 break;
@@ -184,7 +188,7 @@ public class DesktopHub : Hub<IDesktopHubClient>
     {
         if (!ViewerList.Contains(viewerConnectionId))
         {
-            return Result.Fail<string>("Le lecteur ne fait pas partie de cette session.");
+            return Result.Fail<string>(_localizer["hubs.desktop.viewerNotInSession"]);
         }
 
         try
@@ -196,7 +200,7 @@ public class DesktopHub : Hub<IDesktopHubClient>
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to ping viewer with connection ID {connectionId}.", viewerConnectionId);
-            return Result.Fail<string>("Le lecteur ne répond pas.");
+            return Result.Fail<string>(_localizer["hubs.desktop.viewerNotResponding"]);
         }
     }
 
@@ -220,7 +224,7 @@ public class DesktopHub : Hub<IDesktopHubClient>
             _logger.LogWarning(
                 "A desktop client announced an unattended session unknown to the server.  Session ID: {sessionId}.",
                 unattendedSessionId);
-            return Task.FromResult(Result.Fail("Session inconnue du serveur : relancer la prise en main depuis la console."));
+            return Task.FromResult(Result.Fail(_localizer["hubs.desktop.unknownSession"]));
         }
 
         if (!AccessKeyMatches(existingSession.AccessKey, accessKey))
@@ -228,7 +232,7 @@ public class DesktopHub : Hub<IDesktopHubClient>
             _logger.LogWarning(
                 "A desktop session tried to take over an existing session, " +
                 "but the access key didn't match.");
-            var result = Result.Fail("Cet ID de session existe déjà sur le serveur.");
+            var result = Result.Fail(_localizer["hubs.desktop.sessionIdExists"]);
             return Task.FromResult(result);
         }
 
@@ -321,7 +325,7 @@ public class DesktopHub : Hub<IDesktopHubClient>
         {
             await _viewerHub.Clients
                 .Clients(SessionInfo.ViewerList)
-                .ShowMessage("En attente de la connexion de l'agent");
+                .ShowMessage(_localizer["hubs.desktop.waitingForAgent"]);
 
             return;
         }

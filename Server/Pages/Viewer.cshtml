@@ -1,5 +1,8 @@
 @page
+@using Microsoft.Extensions.Localization
 @using Remotely.Server.Pages
+@using Remotely.Server.Services.Localization
+@inject IStringLocalizer L
 @model ViewerModel
 
 @{
@@ -49,95 +52,95 @@
     </div>
 
     <div id="clipboardTransferMenu" class="popup-menu">
-        <button id="typeClipboardButton">Taper le presse-papiers</button>
+        <button id="typeClipboardButton">@L["viewer.clipboard.type"]</button>
     </div>
 
     <div id="fileTransferMenu" class="popup-menu">
-        <button id="fileUploadButton">Envoyer un fichier</button>
-        <button id="fileDownloadButton">Télécharger un fichier</button>
+        <button id="fileUploadButton">@L["viewer.files.upload"]</button>
+        <button id="fileDownloadButton">@L["viewer.files.download"]</button>
     </div>
 
     <div id="windowsSessionMenu" class="popup-menu">
         <div class="text-center" style="margin-bottom: 5px;">
-            Changer de session Windows
+            @L["viewer.windowsSession.title"]
         </div>
         <select id="windowsSessionSelect"
-                title="Passer sur une autre session Windows.">
+                title="@L["viewer.windowsSession.tooltip"]">
         </select>
     </div>
 
     <div id="qualityModeMenu" class="popup-menu">
         <div class="text-center" style="margin-bottom: 5px;">
-            Qualité d'image
+            @L["viewer.quality.title"]
         </div>
         <button id="qualityAutoButton" class="quality-mode-option toggled"
-                title="Adapte la qualité automatiquement selon la connexion.">
+                title="@L["viewer.quality.auto.tooltip"]">
             <i class="fas fa-wand-magic-sparkles"></i>
-            Auto (adaptative)
+            @L["viewer.quality.auto.option"]
         </button>
         <button id="qualityPerformanceButton" class="quality-mode-option"
-                title="Qualité réduite : moins de bande passante, plus fluide sur une connexion lente.">
+                title="@L["viewer.quality.performance.tooltip"]">
             <i class="fas fa-gauge-high"></i>
-            Performance (qualité réduite)
+            @L["viewer.quality.performance.option"]
         </button>
         <button id="qualityHighButton" class="quality-mode-option"
-                title="Qualité maximale, consomme plus de bande passante. Idéal en réseau local.">
+                title="@L["viewer.quality.high.tooltip"]">
             <i class="fas fa-star"></i>
-            Qualité (plus de bande passante)
+            @L["viewer.quality.high.option"]
         </button>
     </div>
 
     <div id="extrasMenu" class="popup-menu">
 
         <button id="audioButton"
-                title="Windows seulement : transmet le son du poste au navigateur.">
+                title="@L["viewer.audio.tooltip"]">
             <i class="fas fa-volume-up"></i>
-            Audio
+            @L["viewer.audio"]
         </button>
 
         <button id="fileTransferButton"
-                title="Transférer des fichiers vers le poste.">
+                title="@L["viewer.files.tooltip"]">
             <i class="fas fa-file-upload"></i>
-            Fichiers
+            @L["viewer.files"]
         </button>
 
         <button id="inviteButton"
-                title="Copier un lien qui permet à une autre personne de voir l'écran.">
+                title="@L["viewer.invite.tooltip"]">
             <i class="fas fa-user-plus"></i>
-            Inviter
+            @L["viewer.invite"]
         </button>
 
         <button id="metricsButton"
-            title="Afficher ou masquer les mesures de la session.">
+            title="@L["viewer.metrics.tooltip"]">
             <i class="fas fa-gauge"></i>
-            Mesures
+            @L["viewer.metrics"]
         </button>
 
         <button id="qualityModeButton"
-                title="Changer le mode de qualité d'image.">
+                title="@L["viewer.quality.tooltip"]">
             <i class="fas fa-sliders"></i>
-            Qualité : <span id="qualityModeLabel">Auto</span>
+            @L.Label("viewer.quality.label") <span id="qualityModeLabel">@L["viewer.quality.auto"]</span>
         </button>
     </div>
 
     <div id="metricsFrame" class="d-none">
         <div>
-            Mbit/s :
+            @L.Label("viewer.metrics.mbps")
         </div>
         <div id="mbpsDiv">
         </div>
         <div>
-            FPS:
+            @L.Label("viewer.metrics.fps")
         </div>
         <div id="fpsDiv">
         </div>
         <div>
-            Latence :
+            @L.Label("viewer.metrics.latency")
         </div>
         <div id="latencyDiv">
         </div>
         <div>
-            GPU:
+            @L.Label("viewer.metrics.gpu")
         </div>
         <div id="gpuAcceleratedDiv">
         </div>
@@ -146,22 +149,22 @@
     <div class="connection-box-wrapper">
         <div class="text-center">
             <h2 id="connectHeader" class="connect-header" style="display: none">
-                Se connecter à un poste
+                @L["viewer.connect.title"]
             </h2>
         </div>
         <div id="connectBox" class="center-connection-box" style="display: none">
             <form id="connectForm">
                 <div class="form-block">
-                    <label class="input-label">Votre nom (affiché au client)</label>
+                    <label class="input-label">@L["viewer.connect.name"]</label>
                     <input id="nameInput" type="text" required value="@Model.UserDisplayName" />
                 </div>
                 <div class="form-block">
-                    <label class="input-label">ID de session</label>
+                    <label class="input-label">@L["viewer.connect.sessionId"]</label>
                     <input id="sessionIDInput" required type="text" pattern="[0-9 ]+" />
                 </div>
                 <div>
                     <button id="connectButton" disabled>
-                        Se connecter
+                        @L["viewer.connect.button"]
                     </button>
                 </div>
 
@@ -181,40 +184,40 @@
                 </div>
                 <div class="menu-column menu-column-middle">
                     <button id="changeScreenButton"
-                            title="Changer d'écran sur un poste multi-écrans.">
+                            title="@L["viewer.screens.tooltip"]">
                         <i class="fas fa-desktop"></i>
-                        Écrans
+                        @L["viewer.screens"]
                     </button>
 
                     <button id="viewOnlyButton"
-                            title="Activé : aucune commande ni saisie n'est envoyée au poste.">
+                            title="@L["viewer.viewOnly.tooltip"]">
                         <i class="fas fa-eye"></i>
-                        Affichage seul
+                        @L["viewer.viewOnly"]
                     </button>
 
                     <button id="clipboardTransferButton"
-                            title="Taper le texte du presse-papiers sur le poste.">
+                            title="@L["viewer.clipboard.tooltip"]">
                         <i class="fas fa-clipboard"></i>
-                        Presse-papiers
+                        @L["viewer.clipboard"]
                     </button>
 
                     <button id="blockInputButton"
-                            title="Empêcher l'utilisateur du poste d'utiliser clavier et souris.">
+                            title="@L["viewer.blockInput.tooltip"]">
                         <i class="fas fa-mouse"></i>
-                        Bloquer clavier et souris
+                        @L["viewer.blockInput"]
                     </button>
 
                     <button id="ctrlAltDelButton"
-                            title="Envoyer Ctrl+Alt+Suppr au poste (agent lancé en SYSTEM)."
+                            title="@L["viewer.ctrlAltDel.tooltip"]"
                             class="d-none">
                         <i class="fas fa-sign-in-alt"></i>
-                        Ctrl+Alt+Suppr
+                        @L["viewer.ctrlAltDel"]
                     </button>
                 </div>
 
                 <div class="menu-column menu-column-right">
                     <button id="disconnectButton"
-                            title="Quitter la session.">
+                            title="@L["viewer.disconnect.tooltip"]">
                         x
                     </button>
 
@@ -226,13 +229,13 @@
                         <i class="fa-brands fa-windows"></i>
                     </button>
 
-                    <button id="fullScreenButton" title="Plein écran.">
+                    <button id="fullScreenButton" title="@L["viewer.fullScreen.tooltip"]">
                         <i class="fas fa-window-maximize"></i>
                     </button>
 
                     <button id="fitToScreenButton"
                             class="toggled"
-                            title="Activé : l'image s'adapte à la fenêtre.">
+                            title="@L["viewer.fitToScreen.tooltip"]">
                         <i class="fas fa-expand"></i>
                     </button>
                 </div>
@@ -245,7 +248,7 @@
 
                 <button 
                     id="keyboardButton" 
-                    title="Afficher le clavier tactile."
+                    title="@L["viewer.keyboard.tooltip"]"
                     class="d-none">
                     <i class="fas fa-keyboard align-middle"></i>
                 </button>
@@ -273,7 +276,7 @@
 
     <footer>
         <div class="copyright-text">
-            Amarre, basé sur Remotely &copy; Immense Networks
+            @L["viewer.footer"]
         </div>
     </footer>
 

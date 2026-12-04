@@ -1,3 +1,4 @@
+import { t } from "./I18n.js";
 import * as Utilities from "./Utilities.js";
 import * as UI from "./UI.js";
 import { RemoteControlMode } from "./Enums/RemoteControlMode.js";
@@ -51,7 +52,7 @@ export const ViewerApp = {
             UI.CtrlAltDelButton.classList.remove("d-none");
             UI.WindowsSessionMenuButton.classList.remove("d-none");
             ViewerApp.ViewerHubConnection.Connect();
-            UI.StatusMessage.innerHTML = "Connexion à l'appareil distant…";
+            UI.StatusMessage.innerHTML = t("viewer.status.connectingUnattended");
         }
         else {
             UI.SessionIDInput.value = ViewerApp.SessionId;
@@ -63,13 +64,13 @@ export const ViewerApp = {
         ViewerApp.SessionId = UI.SessionIDInput.value.split(" ").join("").trim();
 
         if (!ViewerApp.SessionId) {
-            UI.ShowToast("L'ID de session est obligatoire");
-            UI.SetStatusMessage("L'ID de session est obligatoire.");
+            UI.ShowToast(t("viewer.toast.sessionIdRequired"));
+            UI.SetStatusMessage(t("viewer.status.sessionIdRequired"));
             return;
         }
 
         UI.ConnectButton.disabled = true;
-        UI.ConnectButton.innerText = "Demande de contrôle en cours…";
+        UI.ConnectButton.innerText = t("viewer.connect.requesting");
         ViewerApp.RequesterName = UI.RequesterNameInput.value;
         ViewerApp.Mode = RemoteControlMode.Attended;
         ViewerApp.ViewerHubConnection.Connect();

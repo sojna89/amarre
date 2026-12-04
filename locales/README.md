@@ -81,6 +81,10 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
   n'est pas affiché).
 - Pages de compte : un message d'état d'erreur commence par `account.status.errorPrefix` (« Erreur ») pour s'afficher en
   rouge ; les clés `account.error.*` doivent donc commencer par ce mot dans chaque langue.
+- Messages produits côté serveur (hubs, `DataService`, e-mails) : injecter `IStringLocalizer` et traduire à la source ;
+  la langue étant celle du serveur, le texte part déjà traduit (toast, viewer, client desktop). Raisons d'échec
+  partagées : `result.*` (`result.userNotFound`). Les réponses d'erreur de l'API REST restent en anglais (intégrations).
+- Page du viewer (`Viewer.cshtml`) : `@L["viewer.…"]` comme dans les composants.
 - Viewer (TypeScript) : `t("viewer.connect")`, `t("viewer.devices", { count })` depuis `src/I18n.js`.
 
 ## Contrôles (tests `Server.Tests/Localization`)
@@ -89,6 +93,7 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
 - Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `L.Html("…")`, `[Display(Name = "…")]`, `ErrorMessage = "…"`, `t("…")`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`.
 - Chaque propriété d'un modèle affichée par `L.DisplayName` a sa clé `model.*`, chaque valeur d'énumération affichée par `L.EnumValue` sa clé `enum.*`.
 - Une traduction n'a que des clés de `fr.json`, avec les mêmes paramètres.
+- Aucune raison d'échec écrite en dur dans les hubs et `DataService` (`Result.Fail("…")`, `ShowMessage("…")`).
 - Chaque erreur d'Identity a sa clé `identity.*` ; chaque `account.error.*` commence par `account.status.errorPrefix` ;
   aucun formulaire n'utilise `<DataAnnotationsValidator />`.
 

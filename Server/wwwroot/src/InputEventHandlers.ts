@@ -1,4 +1,5 @@
-﻿import {
+﻿import { t } from "./I18n.js";
+import {
     AudioButton,
     ChangeScreenButton,
     PopupMenus,
@@ -139,28 +140,28 @@ export function ApplyInputHandlers() {
             !location.origin.includes("localhost")
         ) {
             alert(
-                "Le presse-papiers ne fonctionne qu'en contexte sécurisé (HTTPS ou localhost)."
+                t("viewer.alert.clipboardInsecure")
             );
             return;
         }
 
         if (!navigator.clipboard?.readText) {
-            alert("Ce navigateur ne permet pas l'accès au presse-papiers.");
+            alert(t("viewer.alert.clipboardUnsupported"));
             return;
         }
 
         if (ViewerApp.ViewOnlyMode) {
-            alert("Mode affichage seul activé.");
+            alert(t("viewer.alert.viewOnly"));
             return;
         }
 
         navigator.clipboard.readText().then(
             async (text) => {
                 await ViewerApp.MessageSender.SendTextTransfer(text, true);
-                ShowToast("Presse-papiers envoyé.");
+                ShowToast(t("viewer.toast.clipboardSent"));
             },
             (reason) => {
-                alert("Lecture du presse-papiers impossible. Vérifiez les autorisations du navigateur.");
+                alert(t("viewer.alert.clipboardReadFailed"));
                 console.log("Unable to read clipboard.  Reason: " + reason);
             }
         );
@@ -173,7 +174,7 @@ export function ApplyInputHandlers() {
     });
     CtrlAltDelButton.addEventListener("click", async () => {
         if (ViewerApp.ViewOnlyMode) {
-            alert("Mode affichage seul activé.");
+            alert(t("viewer.alert.viewOnly"));
             return;
         }
 
@@ -182,8 +183,8 @@ export function ApplyInputHandlers() {
     });
     DisconnectButton.addEventListener("click", (ev) => {
         ConnectButton.removeAttribute("disabled");
-        ConnectButton.innerText = "Se connecter";
-        SetStatusMessage("Connexion fermée.");
+        ConnectButton.innerText = t("viewer.connect.button");
+        SetStatusMessage(t("viewer.status.connectionClosed"));
         ViewerApp.ViewerHubConnection.Connection.stop();
         if (location.search.includes("fromApi=true")) {
             window.close();
@@ -264,7 +265,7 @@ export function ApplyInputHandlers() {
     });
     FileDownloadButton.addEventListener("click", async (ev) => {
         if (ViewerApp.ViewOnlyMode) {
-            alert("Mode affichage seul activé.");
+            alert(t("viewer.alert.viewOnly"));
             return;
         }
 
@@ -292,7 +293,7 @@ export function ApplyInputHandlers() {
     });
     BlockInputButton.addEventListener("click", async (ev) => {
         if (ViewerApp.ViewOnlyMode) {
-            alert("Mode affichage seul activé.");
+            alert(t("viewer.alert.viewOnly"));
             return;
         }
         BlockInputButton.classList.toggle("toggled");
@@ -310,7 +311,7 @@ export function ApplyInputHandlers() {
             url = `${location.origin}${location.pathname}?mode=Unattended&sessionId=${ViewerApp.SessionId}&accessKey=${ViewerApp.AccessKey}`;
         }
         ViewerApp.ClipboardWatcher.SetClipboardText(url);
-        ShowToast("Lien copié dans le presse-papiers.");
+        ShowToast(t("viewer.toast.linkCopied"));
     });
     KeyboardButton.addEventListener("click", (ev) => {
         CloseAllPopupMenus(null);
@@ -382,19 +383,19 @@ export function ApplyInputHandlers() {
 
         QualityModeLabel.innerText = label;
         await ViewerApp.MessageSender.SendQualityMode(mode);
-        ShowToast(`Mode de qualité : ${label}`);
+        ShowToast(t("viewer.toast.qualityMode", { mode: label }));
     };
 
     QualityAutoButton.addEventListener("click", async () => {
-        await setQualityMode(RemoteControlQualityMode.Auto, "Auto");
+        await setQualityMode(RemoteControlQualityMode.Auto, t("viewer.quality.auto"));
     });
 
     QualityPerformanceButton.addEventListener("click", async () => {
-        await setQualityMode(RemoteControlQualityMode.Performance, "Performance");
+        await setQualityMode(RemoteControlQualityMode.Performance, t("viewer.quality.performance"));
     });
 
     QualityHighButton.addEventListener("click", async () => {
-        await setQualityMode(RemoteControlQualityMode.Quality, "Qualité");
+        await setQualityMode(RemoteControlQualityMode.Quality, t("viewer.quality.high"));
     });
 
     ScreenViewer.addEventListener("pointerup", async ev => {
@@ -810,8 +811,8 @@ export function ApplyInputHandlers() {
         await ViewerApp.MessageSender.GetWindowsSessions();
     });
     WindowsSessionSelect.addEventListener("change", async () => {
-        SetStatusMessage("Changement de session…");
-        ShowToast("Changement de session…");
+        SetStatusMessage(t("viewer.status.switchingSession"));
+        ShowToast(t("viewer.status.switchingSession"));
         await ViewerApp.MessageSender.ChangeWindowsSession(
             Number(WindowsSessionSelect.selectedOptions[0].value)
         );

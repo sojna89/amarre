@@ -1,4 +1,5 @@
-﻿using Remotely.Shared.Models;
+﻿using Microsoft.Extensions.Localization;
+using Remotely.Shared.Models;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -237,16 +238,19 @@ public class DataService : IDataService
     private readonly IAppDbFactory _appDbFactory;
     private readonly IHostEnvironment _hostEnvironment;
     private readonly ILogger<DataService> _logger;
+    private readonly IStringLocalizer _localizer;
     private readonly SemaphoreSlim _settingsLock = new(1, 1);
 
     public DataService(
         IHostEnvironment hostEnvironment,
         IAppDbFactory appDbFactory,
-        ILogger<DataService> logger)
+        ILogger<DataService> logger,
+        IStringLocalizer localizer)
     {
         _hostEnvironment = hostEnvironment;
         _appDbFactory = appDbFactory;
         _logger = logger;
+        _localizer = localizer;
     }
 
     public async Task AddAlert(string deviceId, string organizationId, string alertMessage, string? details = null)
@@ -294,14 +298,14 @@ public class DataService : IDataService
 
         if (organization is null)
         {
-            return Result.Fail<DeviceGroup>("Organisation introuvable.");
+            return Result.Fail<DeviceGroup>(_localizer["result.organizationNotFound"]);
         }
 
         if (dbContext.DeviceGroups.Any(x =>
             x.OrganizationID == orgId &&
             x.Name.ToLower() == deviceGroup.Name.ToLower()))
         {
-            return Result.Fail<DeviceGroup>("Ce groupe d'appareils existe déjà.");
+            return Result.Fail<DeviceGroup>(_localizer["result.deviceGroupExists"]);
         }
 
         dbContext.Attach(deviceGroup);
@@ -323,7 +327,7 @@ public class DataService : IDataService
 
         if (device is null)
         {
-            return Result.Fail("Appareil introuvable.");
+            return Result.Fail(_localizer["result.deviceNotFound"]);
         }
 
         var group = await context.DeviceGroups.FirstOrDefaultAsync(x => 
@@ -332,7 +336,7 @@ public class DataService : IDataService
 
         if (group is null)
         {
-            return Result.Fail("Groupe introuvable.");
+            return Result.Fail(_localizer["result.groupNotFound"]);
         }
 
         group.Devices ??= new();
@@ -354,7 +358,7 @@ public class DataService : IDataService
 
         if (organization is null)
         {
-            return Result.Fail<InviteLink>("Organisation introuvable.");
+            return Result.Fail<InviteLink>(_localizer["result.organizationNotFound"]);
         }
 
         var inviteLink = new InviteLink()
@@ -427,7 +431,7 @@ public class DataService : IDataService
                 device.OrganizationID,
                 device.ID);
 
-            return Result.Fail<Device>("Cette organisation n'existe pas.");
+            return Result.Fail<Device>(_localizer["result.organizationDoesNotExist"]);
         }
 
         // Poste enregistré pour la première fois : groupe par défaut. Un poste existant garde son groupe
@@ -453,7 +457,7 @@ public class DataService : IDataService
             var user = await dbContext.Users.FindAsync(userId);
             if (user is null)
             {
-                return Result.Fail("Utilisateur introuvable.");
+                return Result.Fail(_localizer["result.userNotFound"]);
             }
 
             script.CreatorId = user.Id;
@@ -472,7 +476,7 @@ public class DataService : IDataService
         var user = await dbContext.Users.FindAsync(userId);
         if (user is null)
         {
-            return Result.Fail<int>("Utilisateur introuvable.");
+            return Result.Fail<int>(_localizer["result.userNotFound"]);
         }
 
         var existing = await dbContext.SavedScripts
@@ -553,7 +557,7 @@ public class DataService : IDataService
 
         if (device is null)
         {
-            return Result.Fail<ScriptResult>("Appareil introuvable.");
+            return Result.Fail<ScriptResult>(_localizer["result.deviceNotFound"]);
         }
 
         var scriptResult = new ScriptResult
@@ -594,14 +598,14 @@ public class DataService : IDataService
 
         if (run is null)
         {
-            return Result.Fail("Exécution introuvable.");
+            return Result.Fail(_localizer["result.scriptRunNotFound"]);
         }
 
         var result = await dbContext.ScriptResults.FindAsync(scriptResultId);
 
         if (result is null)
         {
-            return Result.Fail("Résultats introuvables.");
+            return Result.Fail(_localizer["result.scriptResultsNotFound"]);
         }
 
         // L'ID d'exécution vient de l'agent (entier séquentiel) : seul un poste visé par cette exécution,
@@ -609,7 +613,7 @@ public class DataService : IDataService
         if (result.OrganizationID != run.OrganizationID ||
             run.Devices?.Any(x => x.ID == result.DeviceID) != true)
         {
-            return Result.Fail("Ce résultat n'appartient pas à cette exécution.");
+            return Result.Fail(_localizer["result.scriptResultNotInRun"]);
         }
 
         run.Results ??= new List<ScriptResult>();
@@ -681,7 +685,7 @@ public class DataService : IDataService
 
         if (deviceGroup == null)
         {
-            resultMessage = "Groupe d'appareils introuvable.";
+            resultMessage = _localizer["result.deviceGroupNotFound"];
             return false;
         }
 
@@ -695,7 +699,7 @@ public class DataService : IDataService
 
         if (user == null)
         {
-            resultMessage = "Utilisateur introuvable.";
+            resultMessage = _localizer["result.userNotFound"];
             return false;
         }
 
@@ -704,7 +708,7 @@ public class DataService : IDataService
 
         if (deviceGroup.Users.Any(x => x.Id == user.Id))
         {
-            resultMessage = "User already in group.";
+            resultMessage = _localizer["result.userAlreadyInGroup"];
             return false;
         }
 
@@ -785,7 +789,7 @@ public class DataService : IDataService
 
         if (user is null)
         {
-            return Result.Fail<ApiToken>("Utilisateur introuvable.");
+            return Result.Fail<ApiToken>(_localizer["result.userNotFound"]);
         }
         
         var newToken = new ApiToken()
@@ -810,7 +814,7 @@ public class DataService : IDataService
                 string.IsNullOrWhiteSpace(options.OrganizationID) ||
                 dbContext.Devices.Any(x => x.ID == options.DeviceID))
             {
-                return Result.Fail<Device>("Paramètres obligatoires absents ou incorrects.");
+                return Result.Fail<Device>(_localizer["result.invalidParameters"]);
             }
 
             var device = new Device()
@@ -847,7 +851,7 @@ public class DataService : IDataService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating device for organization {id}.", options.OrganizationID);
-            return Result.Fail<Device>("Erreur lors de la création de l'appareil.");
+            return Result.Fail<Device>(_localizer["result.deviceCreateFailed"]);
         }
     }
 
@@ -872,7 +876,7 @@ public class DataService : IDataService
 
             if (org is null)
             {
-                return Result.Fail("Organisation introuvable.");
+                return Result.Fail(_localizer["result.organizationNotFound"]);
             }
 
             dbContext.Users.Add(user);
@@ -889,7 +893,7 @@ public class DataService : IDataService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating user for organization {id}.", organizationId);
-            return Result.Fail("Erreur lors de la création de l'utilisateur.");
+            return Result.Fail(_localizer["result.userCreateFailed"]);
         }
     }
 
@@ -930,7 +934,7 @@ public class DataService : IDataService
 
         if (user is null)
         {
-            return Result.Fail("Utilisateur introuvable.");
+            return Result.Fail(_localizer["result.userNotFound"]);
         }
 
         var token = dbContext.ApiTokens.FirstOrDefault(x =>
@@ -939,7 +943,7 @@ public class DataService : IDataService
 
         if (token is null)
         {
-            return Result.Fail("Jeton introuvable.");
+            return Result.Fail(_localizer["result.tokenNotFound"]);
         }
 
         dbContext.ApiTokens.Remove(token);
@@ -961,14 +965,12 @@ public class DataService : IDataService
 
         if (deviceGroup is null)
         {
-            return Result.Fail("Groupe d'appareils introuvable.");
+            return Result.Fail(_localizer["result.deviceGroupNotFound"]);
         }
 
         if (deviceGroup.IsDefault)
         {
-            return Result.Fail(
-                $"« {deviceGroup.Name} » est le groupe par défaut de l'organisation : il ne peut pas être supprimé. " +
-                "Retirez-en les appareils ou les utilisateurs un par un si besoin.");
+            return Result.Fail(_localizer["result.defaultGroupNotDeletable", new { name = deviceGroup.Name }]);
         }
 
         deviceGroup.Devices.ForEach(x =>
@@ -1001,7 +1003,7 @@ public class DataService : IDataService
 
         if (invite is null)
         {
-            return Result.Fail("Invitation introuvable.");
+            return Result.Fail(_localizer["result.inviteNotFound"]);
         }
 
         var user = dbContext.Users.FirstOrDefault(x =>
@@ -1075,7 +1077,7 @@ public class DataService : IDataService
 
         if (org is null)
         {
-            return Result.Fail("Organisation introuvable.");
+            return Result.Fail(_localizer["result.organizationNotFound"]);
         }
 
         // All the joins are necessary for client-side cascade delete.
@@ -1099,7 +1101,7 @@ public class DataService : IDataService
 
         if (target is null)
         {
-            return Result.Fail("Utilisateur introuvable.");
+            return Result.Fail(_localizer["result.userNotFound"]);
         }
 
         dbContext.Users.Remove(target);
@@ -1207,7 +1209,7 @@ public class DataService : IDataService
 
         if (alert is null)
         {
-            return Result.Fail<Alert>("Alerte introuvable.");
+            return Result.Fail<Alert>(_localizer["result.alertNotFound"]);
         }
 
         return Result.Ok(alert);
@@ -1345,7 +1347,7 @@ public class DataService : IDataService
     {
         if (string.IsNullOrWhiteSpace(keyId))
         {
-            return Result.Fail<ApiToken>("L'ID de clé est vide.");
+            return Result.Fail<ApiToken>(_localizer["result.keyIdEmpty"]);
         }
 
         using var dbContext = _appDbFactory.GetContext();
@@ -1356,7 +1358,7 @@ public class DataService : IDataService
 
         if (token is null)
         {
-            return Result.Fail<ApiToken>("Clé API introuvable.");
+            return Result.Fail<ApiToken>(_localizer["result.apiKeyNotFound"]);
         }
 
         return Result.Ok(token);
@@ -1366,7 +1368,7 @@ public class DataService : IDataService
     {
         if (string.IsNullOrWhiteSpace(organizationId))
         {
-            return Result.Fail<BrandingInfo>("L'ID d'organisation est vide.");
+            return Result.Fail<BrandingInfo>(_localizer["result.organizationIdEmpty"]);
         }
 
         using var dbContext = _appDbFactory.GetContext();
@@ -1378,7 +1380,7 @@ public class DataService : IDataService
 
         if (organization is null)
         {
-            return Result.Fail<BrandingInfo>("Organisation introuvable.");
+            return Result.Fail<BrandingInfo>(_localizer["result.organizationNotFound"]);
         }
 
         if (organization.BrandingInfo is null)
@@ -1406,7 +1408,7 @@ public class DataService : IDataService
         
         if (org is null)
         {
-            return Result.Fail<Organization>("Organisation introuvable.");
+            return Result.Fail<Organization>(_localizer["result.organizationNotFound"]);
         }
 
         return Result.Ok(org);
@@ -1424,7 +1426,7 @@ public class DataService : IDataService
 
         if (device is null)
         {
-            return Result.Fail<Device>("Appareil introuvable.");
+            return Result.Fail<Device>(_localizer["result.deviceNotFound"]);
         }
         return Result.Ok(device);
     }
@@ -1442,7 +1444,7 @@ public class DataService : IDataService
 
         if (device is null)
         {
-            return Result.Fail<Device>("Appareil introuvable.");
+            return Result.Fail<Device>(_localizer["result.deviceNotFound"]);
         }
         return Result.Ok(device);
     }
@@ -1497,7 +1499,7 @@ public class DataService : IDataService
 
         if (group is null)
         {
-            return Result.Fail<DeviceGroup>("Groupe d'appareils introuvable.");
+            return Result.Fail<DeviceGroup>(_localizer["result.deviceGroupNotFound"]);
         }
         return Result.Ok(group);
     }
@@ -1608,7 +1610,7 @@ public class DataService : IDataService
 
         if (org is null)
         {
-            return Result.Fail<Organization>("Organisation introuvable.");
+            return Result.Fail<Organization>(_localizer["result.organizationNotFound"]);
         }
         return Result.Ok(org);
     }
@@ -1618,7 +1620,7 @@ public class DataService : IDataService
     {
         if (string.IsNullOrWhiteSpace(userName))
         {
-            return Result.Fail<Organization>("Le nom d'utilisateur est obligatoire.");
+            return Result.Fail<Organization>(_localizer["result.userNameRequired"]);
         }
 
         using var dbContext = _appDbFactory.GetContext();
@@ -1630,7 +1632,7 @@ public class DataService : IDataService
 
         if (user?.Organization is null)
         {
-            return Result.Fail<Organization>("Utilisateur introuvable.");
+            return Result.Fail<Organization>(_localizer["result.userNotFound"]);
         }
 
         return Result.Ok(user.Organization);
@@ -1660,7 +1662,7 @@ public class DataService : IDataService
 
         if (org is null)
         {
-            return Result.Fail<string>("Organisation introuvable.");
+            return Result.Fail<string>(_localizer["result.organizationNotFound"]);
         }
 
         return Result.Ok(org.OrganizationName);
@@ -1673,7 +1675,7 @@ public class DataService : IDataService
         var org = await dbContext.Organizations.FindAsync(organizationId);
         if (org is null)
         {
-            return Result.Fail<string>("Organisation introuvable.");
+            return Result.Fail<string>(_localizer["result.organizationNotFound"]);
         }
 
         if (string.IsNullOrEmpty(org.EnrollmentSecret))
@@ -1715,7 +1717,7 @@ public class DataService : IDataService
         var org = await dbContext.Organizations.FindAsync(organizationId);
         if (org is null)
         {
-            return Result.Fail<string>("Organisation introuvable.");
+            return Result.Fail<string>(_localizer["result.organizationNotFound"]);
         }
 
         org.EnrollmentSecret = RandomGenerator.GenerateString(32);
@@ -1727,7 +1729,7 @@ public class DataService : IDataService
     {
         if (string.IsNullOrWhiteSpace(userName))
         {
-            return Result.Fail<string>("Le nom d'utilisateur est vide.");
+            return Result.Fail<string>(_localizer["result.userNameEmpty"]);
         }
 
         using var dbContext = _appDbFactory.GetContext();
@@ -1739,7 +1741,7 @@ public class DataService : IDataService
 
         if (user is null)
         {
-            return Result.Fail<string>("Utilisateur introuvable.");
+            return Result.Fail<string>(_localizer["result.userNotFound"]);
         }
 
         var orgName = $"{user.Organization?.OrganizationName}";
@@ -1800,7 +1802,7 @@ public class DataService : IDataService
 
         if (script is null)
         {
-            return Result.Fail<SavedScript>("Script introuvable.");
+            return Result.Fail<SavedScript>(_localizer["result.scriptNotFound"]);
         }
         return Result.Ok(script);
     }
@@ -1814,7 +1816,7 @@ public class DataService : IDataService
 
         if (script is null)
         {
-            return Result.Fail<SavedScript>("Script introuvable.");
+            return Result.Fail<SavedScript>(_localizer["result.scriptNotFound"]);
         }
         return Result.Ok(script);
     }
@@ -1855,7 +1857,7 @@ public class DataService : IDataService
 
         if (result is null)
         {
-            return Result.Fail<ScriptResult>("Résultat de script introuvable.");
+            return Result.Fail<ScriptResult>(_localizer["result.scriptResultNotFound"]);
         }
         return Result.Ok(result);
     }
@@ -1868,7 +1870,7 @@ public class DataService : IDataService
 
         if (result is null)
         {
-            return Result.Fail<ScriptResult>("Résultat de script introuvable.");
+            return Result.Fail<ScriptResult>(_localizer["result.scriptResultNotFound"]);
         }
         return Result.Ok(result);
     }
@@ -1938,7 +1940,7 @@ public class DataService : IDataService
 
         if (file is null)
         {
-            return Result.Fail<SharedFile>("Fichier introuvable.");
+            return Result.Fail<SharedFile>(_localizer["result.fileNotFound"]);
         }
         return Result.Ok(file);
     }
@@ -1954,7 +1956,7 @@ public class DataService : IDataService
     {
         if (string.IsNullOrWhiteSpace(userId))
         {
-            return Result.Fail<RemotelyUser>("L'ID d'utilisateur est vide.");
+            return Result.Fail<RemotelyUser>(_localizer["result.userIdEmpty"]);
         }
         using var dbContext = _appDbFactory.GetContext();
 
@@ -1964,7 +1966,7 @@ public class DataService : IDataService
 
         if (user is null)
         {
-            return Result.Fail<RemotelyUser>("Utilisateur introuvable.");
+            return Result.Fail<RemotelyUser>(_localizer["result.userNotFound"]);
         }
         return Result.Ok(user);
     }
@@ -1975,7 +1977,7 @@ public class DataService : IDataService
     {
         if (string.IsNullOrWhiteSpace(userName))
         {
-            return Result.Fail<RemotelyUser>("Le nom d'utilisateur est vide.");
+            return Result.Fail<RemotelyUser>(_localizer["result.userNameEmpty"]);
         }
 
         using var dbContext = _appDbFactory.GetContext();
@@ -1988,7 +1990,7 @@ public class DataService : IDataService
 
         if (user is null)
         {
-            return Result.Fail<RemotelyUser>("Utilisateur introuvable.");
+            return Result.Fail<RemotelyUser>(_localizer["result.userNotFound"]);
         }
         return Result.Ok(user);
     }
@@ -2003,7 +2005,7 @@ public class DataService : IDataService
 
         if (user is null)
         {
-            return Result.Fail<RemotelyUserOptions>("Utilisateur introuvable.");
+            return Result.Fail<RemotelyUserOptions>(_localizer["result.userNotFound"]);
         }
         return Result.Ok(user.UserOptions ?? new());
     }
@@ -2012,11 +2014,11 @@ public class DataService : IDataService
     {
         if (string.IsNullOrWhiteSpace(userName))
         {
-            return Result.Fail("Le nom d'utilisateur est vide.");
+            return Result.Fail(_localizer["result.userNameEmpty"]);
         }
         if (string.IsNullOrWhiteSpace(inviteId))
         {
-            return Result.Fail("L'ID d'invitation est vide.");
+            return Result.Fail(_localizer["result.inviteIdEmpty"]);
         }
 
         using var dbContext = _appDbFactory.GetContext();
@@ -2028,7 +2030,7 @@ public class DataService : IDataService
 
         if (invite is null)
         {
-            return Result.Fail("Invitation introuvable.");
+            return Result.Fail(_localizer["result.inviteNotFound"]);
         }
 
         var user = await dbContext.Users
@@ -2037,7 +2039,7 @@ public class DataService : IDataService
 
         if (user is null)
         {
-            return Result.Fail("Utilisateur introuvable.");
+            return Result.Fail(_localizer["result.userNotFound"]);
         }
 
         var organization = await dbContext.Organizations
@@ -2046,7 +2048,7 @@ public class DataService : IDataService
 
         if (organization is null)
         {
-            return Result.Fail("Organisation introuvable.");
+            return Result.Fail(_localizer["result.organizationNotFound"]);
         }
 
         // Les groupes de l'ancienne organisation ne suivent pas l'utilisateur.
@@ -2122,7 +2124,7 @@ public class DataService : IDataService
         var user = await dbContext.Users.FirstOrDefaultAsync(x => x.UserName == userName);
         if (user is null)
         {
-            return Result.Fail("Utilisateur introuvable.");
+            return Result.Fail(_localizer["result.userNotFound"]);
         }
 
         var token = await dbContext.ApiTokens.FirstOrDefaultAsync(x =>
@@ -2131,7 +2133,7 @@ public class DataService : IDataService
 
         if (token is null)
         {
-            return Result.Fail("Clé API introuvable.");
+            return Result.Fail(_localizer["result.apiKeyNotFound"]);
         }
 
         token.Name = tokenName;
@@ -2359,7 +2361,7 @@ public class DataService : IDataService
         var device = await dbContext.Devices.FindAsync(deviceOptions.DeviceID);
         if (device == null || device.OrganizationID != organizationId)
         {
-            return Result.Fail<Device>("Appareil introuvable.");
+            return Result.Fail<Device>(_localizer["result.deviceNotFound"]);
         }
 
         var group = await dbContext.DeviceGroups.FirstOrDefaultAsync(x =>
@@ -2380,7 +2382,7 @@ public class DataService : IDataService
 
         if (org is null)
         {
-            return Result.Fail("Organisation introuvable.");
+            return Result.Fail(_localizer["result.organizationNotFound"]);
         }
         
         org.OrganizationName = newName;
@@ -2410,7 +2412,7 @@ public class DataService : IDataService
 
         if (user is null)
         {
-            return Result.Fail("Utilisateur introuvable.");
+            return Result.Fail(_localizer["result.userNotFound"]);
         }
         user.UserOptions = options;
         await dbContext.SaveChangesAsync();

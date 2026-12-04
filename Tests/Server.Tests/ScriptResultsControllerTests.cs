@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using Remotely.Server.API;
+using Remotely.Server.Tests.Localization;
 using Remotely.Server.Services;
 using Remotely.Shared.Dtos;
 using Remotely.Shared.Entities;
@@ -88,7 +89,8 @@ public class ScriptResultsControllerTests
         var controller = new ScriptResultsController(
             _dataService,
             new Mock<IEmailSenderEx>().Object,
-            new Mock<ILogger<ScriptResultsController>>().Object)
+            new Mock<ILogger<ScriptResultsController>>().Object,
+            RepoLocalizer.French)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };

@@ -2,6 +2,7 @@ using Remotely.Server.Filters;
 using Remotely.Server.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Remotely.Server.Services;
 using Remotely.Server.Services.Localization;
 using Remotely.Shared.Localization;
@@ -13,12 +14,13 @@ namespace Remotely.Server.Pages;
 public class ViewerModel(
     IDataService _dataService,
     LocaleCatalog _locales,
-    ILanguageProvider _languageProvider) : PageModel
+    ILanguageProvider _languageProvider,
+    IStringLocalizer _localizer) : PageModel
 {
     public string FaviconUrl { get; } = "favicon.ico";
     public string LogoUrl { get; set; } = string.Empty;
-    public string PageDescription { get; } = "Open-source remote support tools.";
-    public string PageTitle { get; } = "Amarre - Contrôle à distance";
+    public string PageDescription => _localizer["viewer.page.description"];
+    public string PageTitle => _localizer["viewer.page.title"];
     public string ThemeUrl { get; private set; } = string.Empty;
     public string UserDisplayName { get; private set; } = string.Empty;
 
