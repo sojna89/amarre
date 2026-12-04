@@ -9,21 +9,21 @@
     <div class="row mt-5">
         <div class="col-md-8 col-lg-6">
 
-            <h3>ID de l'appareil :</h3>
+            <h3>@L.Label("devices.field.deviceId")</h3>
             <div class="input-group mb-2">
-                <input type="text" class="form-control" placeholder="Saisir l'ID d'un appareil pour voir ses détails"
+                <input type="text" class="form-control" placeholder="@L["devices.details.idPlaceholder"]"
                        @bind="_inputDeviceId"
                        @bind:event="oninput"
                        @onkeydown="EvaluateDeviceIdInputKeyDown">
                 <div class="input-group-append">
-                    <button class="btn btn-primary" @onclick="NavigateToDeviceId">Afficher</button>
+                    <button class="btn btn-primary" @onclick="NavigateToDeviceId">@L["devices.details.show"]</button>
                 </div>
             </div>
             <div class="text-muted">
-                Vous pouvez aussi ouvrir les détails d'un appareil :
+                @L["devices.details.otherWays"]
                 <ul>
-                    <li>par un clic droit sur sa carte repliée, sur l'accueil ;</li>
-                    <li>par le bouton « Ouvrir dans un nouvel onglet » dans l'en-tête de sa carte dépliée.</li>
+                    <li>@L["devices.details.otherWayRightClick"]</li>
+                    <li>@L["devices.details.otherWayButton", new { button = L["devices.card.openInNewTab"].Value }]</li>
                 </ul>
             </div>
         </div>
@@ -31,31 +31,31 @@
 }
 else if (_isLoading)
 {
-    <h5>Chargement…</h5>
+    <h5>@L["common.loading"]</h5>
 }
 else if (_device is null)
 {
-    <h3>Appareil introuvable.</h3>
+    <h3>@L["devices.notFound"]</h3>
 }
 else if (!_userHasAccess)
 {
-    <h3>Non autorisé.</h3>
+    <h3>@L["common.unauthorized"]</h3>
 }
 else
 {
     <TabControl InitialActiveTab="@(ActiveTab ?? "device")">
         <TabHeaders>
             <TabHeader Name="device" NavigationUri="@($"/device-details/{DeviceId}/device")">
-                Détails
+                @L["devices.details.tab.details"]
             </TabHeader>
             <TabHeader Name="remote-logs" OnActivated="GetRemoteLogs" NavigationUri="@($"/device-details/{DeviceId}/remote-logs")">
-                Journaux de l'agent
+                @L["devices.details.tab.agentLogs"]
             </TabHeader>
             <TabHeader Name="script-history" OnActivated="GetScriptHistory" NavigationUri="@($"/device-details/{DeviceId}/script-history")">
-                Historique des scripts
+                @L["devices.details.tab.scriptHistory"]
             </TabHeader>
             <TabHeader Name="files" NavigationUri="@($"/device-details/{DeviceId}/files")">
-                Fichiers
+                @L["devices.details.tab.files"]
             </TabHeader>
         </TabHeaders>
 
@@ -63,7 +63,7 @@ else
             <TabContent Name="device">
                 <div class="col-sm-8 mb-2">
                     <h3 class="mb-3 mt-3">
-                        Détails de l'appareil
+                        @L["devices.details.heading"]
                     </h3>
 
                     <EditForm Model="_device" OnValidSubmit="HandleValidSubmit" @onkeydown="EditFormKeyDown">
@@ -77,40 +77,40 @@ else
 
 
                         <div class="form-group row">
-                            <label for="device-name" class="col-sm-2 col-form-label">Appareil :</label>
+                            <label for="device-name" class="col-sm-2 col-form-label">@L.Label("devices.field.device")</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="device-name" readonly value="@_device.DeviceName" />
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label for="device-id" class="col-sm-2 col-form-label">ID :</label>
+                            <label for="device-id" class="col-sm-2 col-form-label">@L.Label("devices.field.id")</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="device-id" readonly value="@_device.ID" />
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label for="agent-version" class="col-sm-2 col-form-label">Version de l'agent :</label>
+                            <label for="agent-version" class="col-sm-2 col-form-label">@L.Label("devices.field.agentVersion")</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="agent-version" readonly value="@_device.AgentVersion" />
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label for="agent-platform" class="col-sm-2 col-form-label">Système :</label>
+                            <label for="agent-platform" class="col-sm-2 col-form-label">@L.Label("devices.field.platform")</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="agent-platform" readonly value="@_device.Platform" />
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label for="agent-os-description" class="col-sm-2 col-form-label">Version du système :</label>
+                            <label for="agent-os-description" class="col-sm-2 col-form-label">@L.Label("devices.field.osDescription")</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="agent-os-description" readonly value="@_device.OSDescription" />
                             </div>
                         </div>
                         <div class="form-group row">
                             <label for="agent-storage-percent" class="col-sm-2 col-form-label">
-                                Disque :
+                                @L.Label("devices.field.disk")
                                 <button type="button" class="btn btn-link p-0 m-0" @onclick="ShowAllDisks" style="font-size: 50%">
-                                    (View All)
+                                    @L["devices.field.allDisks"]
                                 </button>
                             </label>
                             <div class="col-sm-10">
@@ -119,7 +119,7 @@ else
                         </div>
                         <div class="form-group row">
                             <label for="agent-storage-total" class="col-sm-2 col-form-label">
-                                Stockage total :
+                                @L.Label("devices.field.totalStorage")
                             </label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="agent-storage-total" readonly value="@(_device.TotalStorage)" />
@@ -127,7 +127,7 @@ else
                         </div>
                         <div class="form-group row">
                             <label for="agent-memory-percent" class="col-sm-2 col-form-label">
-                                Mémoire :
+                                @L.Label("devices.field.memory")
                             </label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="agent-memory-percent" readonly value="@(MathHelper.GetFormattedPercent(_device.UsedMemoryPercent))" />
@@ -135,7 +135,7 @@ else
                         </div>
                         <div class="form-group row">
                             <label for="agent-memory-total" class="col-sm-2 col-form-label">
-                                Mémoire totale :
+                                @L.Label("devices.field.totalMemory")
                             </label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="agent-memory-total" readonly value="@(_device.TotalMemory)" />
@@ -143,7 +143,7 @@ else
                         </div>
                         <div class="form-group row">
                             <label for="agent-memory-total" class="col-sm-2 col-form-label">
-                                IP publique :
+                                @L.Label("devices.field.publicIp")
                             </label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" name="agent-memory-total" readonly value="@(_device.PublicIP)" />
@@ -151,7 +151,7 @@ else
                         </div>
                         <div class="form-group row">
                             <label for="agent-memory-total" class="col-sm-2 col-form-label">
-                                MAC Addresses:
+                                @L.Label("devices.field.macAddresses")
                             </label>
                             <div class="col-sm-10">
                                 <input 
@@ -163,17 +163,17 @@ else
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label for="device-alias" class="col-sm-2 col-form-label">Alias :</label>
+                            <label for="device-alias" class="col-sm-2 col-form-label">@L.Label("devices.field.alias")</label>
                             <div class="col-sm-10">
                                 <InputText class="form-control" @bind-Value="@_device.Alias" />
                                 <ValidationMessage For="() => _device.Alias" />
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label for="device-groups" class="col-sm-2 col-form-label">Groupe :</label>
+                            <label for="device-groups" class="col-sm-2 col-form-label">@L.Label("devices.field.group")</label>
                             <div class="col-sm-10">
                                 <InputSelect @bind-Value="_device.DeviceGroupID" class="form-control">
-                                    <option value="">Aucun</option>
+                                    <option value="">@L["devices.group.none"]</option>
 
                                     @foreach (var group in _deviceGroups)
                                     {
@@ -184,21 +184,21 @@ else
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label for="tags" class="col-sm-2 col-form-label">Tags :</label>
+                            <label for="tags" class="col-sm-2 col-form-label">@L.Label("devices.field.tags")</label>
                             <div class="col-sm-10">
                                 <InputText @bind-Value="_device.Tags" class="form-control" />
                                 <ValidationMessage For="() => _device.Tags" />
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label for="notes" class="col-sm-2 col-form-label">Notes :</label>
+                            <label for="notes" class="col-sm-2 col-form-label">@L.Label("devices.field.notes")</label>
                             <div class="col-sm-10">
                                 <InputTextArea @bind-Value="_device.Notes" style="width:100%; height: 10em;"></InputTextArea>
                                 <ValidationMessage For="() => _device.Notes" />
                             </div>
                         </div>
                         <div class="text-end">
-                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            <button type="submit" class="btn btn-primary">@L["common.save"]</button>
                         </div>
                     </EditForm>
                 </div>
@@ -208,13 +208,13 @@ else
                 <div class="py-3">
                     @if (!_device.IsOnline)
                     {
-                        <h5 class="text-center mt-5">L'appareil doit être en ligne pour récupérer ses journaux.</h5>
+                        <h5 class="text-center mt-5">@L["devices.details.logs.mustBeOnline"]</h5>
                     }
                     else
                     {
                         <div class="mb-2">
-                            <button class="btn btn-primary me-2" @onclick="GetRemoteLogs">Actualiser</button>
-                            <button class="btn btn-danger" @onclick="DeleteLogs">Supprimer les journaux</button>
+                            <button class="btn btn-primary me-2" @onclick="GetRemoteLogs">@L["common.refresh"]</button>
+                            <button class="btn btn-danger" @onclick="DeleteLogs">@L["devices.details.logs.delete"]</button>
                         </div>
 
                         @if (_logLines.Any())
@@ -239,18 +239,18 @@ else
             <TabContent Name="script-history">
 
                 <h3 class="mb-3 mt-3">
-                    Historique des scripts
+                    @L["devices.details.tab.scriptHistory"]
                 </h3>
                 <table class="table table-hover table-striped">
                     <thead>
                         <tr>
-                            <th>Shell</th>
-                            <th>Date</th>
-                            <th>Utilisateur</th>
-                            <th>Durée</th>
-                            <th>Entrée</th>
-                            <th>Sortie</th>
-                            <th>Erreur</th>
+                            <th>@L["devices.details.scripts.shell"]</th>
+                            <th>@L["devices.details.scripts.date"]</th>
+                            <th>@L["devices.field.user"]</th>
+                            <th>@L["devices.details.scripts.duration"]</th>
+                            <th>@L["devices.details.scripts.input"]</th>
+                            <th>@L["devices.details.scripts.output"]</th>
+                            <th>@L["devices.details.scripts.error"]</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -266,7 +266,7 @@ else
                                 <td>@GetTrimmedText(scriptResult.StandardOutput, 25)</td>
                                 <td>@GetTrimmedText(scriptResult.ErrorOutput, 25)</td>
                                 <td>
-                                    <button class="btn btn-sm btn-primary" @onclick="() => ShowFullScriptOutput(scriptResult)">Tout afficher</button>
+                                    <button class="btn btn-sm btn-primary" @onclick="() => ShowFullScriptOutput(scriptResult)">@L["devices.details.scripts.showAll"]</button>
                                 </td>
                             </tr>
                         }

@@ -249,7 +249,7 @@ public partial class DevicesFrame : AuthComponentBase
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error while filtering devices.");
-            ToastService.ShowToast2("Échec du filtrage des appareils", ToastType.Error);
+            ToastService.ShowToast2(L["devices.toast.filterFailed"], ToastType.Error);
             return Array.Empty<Device>();
         }
         finally
@@ -269,11 +269,6 @@ public partial class DevicesFrame : AuthComponentBase
     {
         _quickFilter = _quickFilter == filter ? QuickFilter.None : filter;
         _currentPage = 1;
-    }
-
-    private string GetDisplayName(PropertyInfo propInfo)
-    {
-        return propInfo.GetCustomAttribute<DisplayAttribute>()?.Name ?? propInfo.Name;
     }
 
     private string GetSortIcon()
@@ -329,7 +324,7 @@ public partial class DevicesFrame : AuthComponentBase
     private async Task HandleRefreshClicked()
     {
         await Refresh();
-        ToastService.ShowToast("Appareils actualisés.");
+        ToastService.ShowToast(L["devices.toast.refreshed"]);
     }
 
     private async Task HandleScriptResultMessage(object subscriber, ScriptResultMessage message)
@@ -405,11 +400,11 @@ public partial class DevicesFrame : AuthComponentBase
         CardStore.InvokeSelectionsChanged();
     }
 
-    private async Task AfterRemoval(int count, string action)
+    private async Task AfterRemoval(string message)
     {
         ClearSelection();
         await Refresh();
-        ToastService.ShowToast2($"{action} : {count} poste(s).", ToastType.Success);
+        ToastService.ShowToast2(message, ToastType.Success);
     }
 
     private async Task WakeSelected()
@@ -417,18 +412,18 @@ public partial class DevicesFrame : AuthComponentBase
         var offline = GetSelectedDevices().Where(x => !x.IsOnline).ToArray();
         if (offline.Length == 0)
         {
-            ToastService.ShowToast2("Aucun poste coché n'est hors ligne.", ToastType.Warning);
+            ToastService.ShowToast2(L["devices.toast.noneOffline"], ToastType.Warning);
             return;
         }
 
         var result = await CircuitConnection.WakeDevices(offline);
         if (result.IsSuccess)
         {
-            ToastService.ShowToast2($"Commandes de réveil envoyées pour {offline.Length} poste(s).", ToastType.Success);
+            ToastService.ShowToast2(L["devices.toast.wakeSentCount", new { count = offline.Length }], ToastType.Success);
         }
         else
         {
-            ToastService.ShowToast2($"Échec de l'envoi des commandes de réveil. Raison : {result.Reason}", ToastType.Error);
+            ToastService.ShowToast2(L["devices.toast.wakeFailed", new { reason = result.Reason }], ToastType.Error);
         }
     }
 
@@ -437,12 +432,12 @@ public partial class DevicesFrame : AuthComponentBase
         var online = GetSelectedDevices().Where(x => x.IsOnline).Select(x => x.ID).ToArray();
         if (online.Length == 0)
         {
-            ToastService.ShowToast2("Aucun poste coché n'est en ligne.", ToastType.Warning);
+            ToastService.ShowToast2(L["devices.toast.noneOnline"], ToastType.Warning);
             return;
         }
 
         await CircuitConnection.UpdateAgents(online);
-        ToastService.ShowToast2($"Demande de mise à jour envoyée à {online.Length} poste(s).", ToastType.Success);
+        ToastService.ShowToast2(L["devices.toast.updateSentCount", new { count = online.Length }], ToastType.Success);
     }
 
     private async Task MoveSelectedToGroup()
@@ -468,38 +463,31 @@ public partial class DevicesFrame : AuthComponentBase
 
         _bulkGroupId = string.Empty;
         await Refresh();
-        ToastService.ShowToast2($"{moved} poste(s) déplacé(s) dans « {group.Name} ».", ToastType.Success);
+        ToastService.ShowToast2(L["devices.toast.moved", new { count = moved, group = group.Name }], ToastType.Success);
     }
 
     private async Task UninstallSelected()
     {
         var ids = CardStore.SelectedDevices.ToArray();
-        if (!await JsInterop.Confirm(
-            $"Désinstaller l'agent de {ids.Length} poste(s) ? C'est définitif.\n\n" +
-            "Un poste hors ligne ne reçoit pas l'ordre : son agent reste installé et ne pourra plus se reconnecter " +
-            "(même cas que « Supprimer »)."))
+        if (!await JsInterop.Confirm(L["devices.bulk.confirmUninstall", new { count = ids.Length }]))
         {
             return;
         }
 
         await CircuitConnection.UninstallAgents(ids);
-        await AfterRemoval(ids.Length, "Désinstallation demandée");
+        await AfterRemoval(L["devices.toast.uninstallRequested", new { count = ids.Length }]);
     }
 
     private async Task RemoveSelected()
     {
         var ids = CardStore.SelectedDevices.ToArray();
-        if (!await JsInterop.Confirm(
-            $"Supprimer {ids.Length} poste(s) ? La fiche est effacée avec le jeton du poste.\n\n" +
-            "Un agent encore installé qui a son jeton (1.19 ou plus) ne pourra plus se reconnecter : il faudra, sur le poste, effacer " +
-            "ServerVerificationToken dans ConnectionInfo.json et redémarrer le service, ou désinstaller puis " +
-            "réinstaller l'agent. Pour retirer un poste, préférer « Désinstaller l'agent » pendant qu'il est en ligne."))
+        if (!await JsInterop.Confirm(L["devices.bulk.confirmRemove", new { count = ids.Length }]))
         {
             return;
         }
 
         await CircuitConnection.RemoveDevices(ids);
-        await AfterRemoval(ids.Length, "Suppression");
+        await AfterRemoval(L["devices.toast.removed", new { count = ids.Length }]);
     }
 
     private void ToggleSortDirection()
@@ -536,15 +524,11 @@ public partial class DevicesFrame : AuthComponentBase
 
         if (result.IsSuccess)
         {
-            ToastService.ShowToast2(
-                "Commandes de réveil envoyées aux appareils voisins.", 
-                ToastType.Success);
+            ToastService.ShowToast2(L["devices.toast.wakeSentGroup"], ToastType.Success);
         }
         else
         {
-            ToastService.ShowToast2(
-                $"Échec de l'envoi des commandes de réveil. Raison : {result.Reason}", 
-                ToastType.Error);
+            ToastService.ShowToast2(L["devices.toast.wakeFailed", new { reason = result.Reason }], ToastType.Error);
         }
     }
 }

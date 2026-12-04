@@ -28,6 +28,7 @@ Un fichier JSON par langue : `fr.json`, `en.json`, `pt-BR.json`…
 - À plat, en anglais, par écran puis par élément : `écran.bloc.élément` (`deploy.toast.linkCopied`).
 - `common.*` pour les textes partagés entre écrans (`common.copy`).
 - `viewer.*` pour la page de prise en main : seules ces clés sont envoyées au navigateur.
+- `model.<Type>.<Propriété>` pour le nom affiché d'une propriété (`model.Device.AgentVersion`, utilisé pour le tri des appareils).
 - Les clés commençant par `_` ne sont pas des messages (`_meta.name` : nom affiché de la langue).
 
 ## Messages (ICU MessageFormat)
@@ -60,12 +61,19 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
 - Composants Blazor : `@L["deploy.permanentAgents.title"]`, `@L["devices.count", new { count }]`
   (`L` est injecté dans tous les composants).
 - Code C# : injecter `IStringLocalizer`.
+- Assistants (`Remotely.Server.Services.Localization`) :
+  `L.Label("devices.field.alias")` → « Alias : » (deux-points selon la langue, clé `common.label`),
+  `L.DisplayName(propriété)` → clé `model.*`, `L.FileSize(octets)` → « 12.5 Go » (`common.size.*`),
+  `L.Duration(durée)` → « 3 j » (`common.duration.*`).
+- Un nombre affiché à côté d'un texte (`<strong>3</strong> postes cochés`) : le nombre reste dans la page, le message ne porte
+  que le texte (`{count, plural, one {poste coché} other {postes cochés}}`).
 - Viewer (TypeScript) : `t("viewer.connect")`, `t("viewer.devices", { count })` depuis `src/I18n.js`.
 
 ## Contrôles (tests `Server.Tests/Localization`)
 
 - Chaque message est un ICU valide, avec des formats portables.
-- Chaque clé utilisée dans le code (`L["…"]`, `t("…")`) existe dans `fr.json`.
+- Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `t("…")`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`.
+- Chaque propriété d'un modèle affichée par `L.DisplayName` a sa clé `model.*`.
 - Une traduction n'a que des clés de `fr.json`, avec les mêmes paramètres.
 
 ## Ajouter ou corriger des traductions sans recompiler

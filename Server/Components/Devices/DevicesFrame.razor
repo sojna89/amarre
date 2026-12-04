@@ -1,109 +1,109 @@
 ﻿@attribute [Authorize]
 @inherits AuthComponentBase
 
-<h3>Appareils</h3>
+<h3>@L["devices.title"]</h3>
 
 <div @onclick="ClearSelectedCard">
     <div class="device-toolbar">
         <input class="form-control toolbar-search"
                type="search"
-               placeholder="Rechercher : nom, utilisateur, alias, tags…"
+               placeholder="@L["devices.toolbar.searchPlaceholder"]"
                @bind="_filter"
                @bind:event="oninput" />
 
         <div class="input-group input-group-sm toolbar-item">
-            <span class="input-group-text">Groupe</span>
+            <span class="input-group-text">@L["devices.field.group"]</span>
             <select class="form-select" @bind="_selectedGroupId">
-                <option value="@_deviceGroupAll">Tous</option>
-                <option value="@_deviceGroupNone">Aucun</option>
+                <option value="@_deviceGroupAll">@L["devices.group.all"]</option>
+                <option value="@_deviceGroupNone">@L["devices.group.none"]</option>
                 @foreach (var group in _deviceGroups)
                 {
                     <option @key="group.ID" value="@group.ID">@group.Name</option>
                 }
             </select>
-            <button class="btn btn-secondary" title="Réveiller les appareils du groupe" @onclick="WakeDevices">
+            <button class="btn btn-secondary" title="@L["devices.toolbar.wakeGroupTitle"]" @onclick="WakeDevices">
                 <span class="oi oi-power-standby"></span>
             </button>
         </div>
 
         <div class="input-group input-group-sm toolbar-item">
-            <span class="input-group-text">Tri</span>
+            <span class="input-group-text">@L["devices.toolbar.sort"]</span>
             <select class="form-select" @bind="_selectedSortProperty">
                 <option value=""></option>
                 @foreach (var prop in _sortableProperties)
                 {
-                    <option value="@prop.Name">@GetDisplayName(prop)</option>
+                    <option value="@prop.Name">@L.DisplayName(prop)</option>
                 }
             </select>
-            <button class="btn btn-secondary" title="Sens du tri" @onclick="ToggleSortDirection">
+            <button class="btn btn-secondary" title="@L["devices.toolbar.sortDirectionTitle"]" @onclick="ToggleSortDirection">
                 <span class="oi @GetSortIcon()"></span>
             </button>
         </div>
 
         <div class="form-check toolbar-check">
             <input id="onlineOnlyCheckbox" type="checkbox" class="form-check-input" @bind="_hideOfflineDevices" />
-            <label class="form-check-label" for="onlineOnlyCheckbox">En ligne seulement</label>
+            <label class="form-check-label" for="onlineOnlyCheckbox">@L["devices.toolbar.onlineOnly"]</label>
         </div>
 
-        <button class="btn btn-sm btn-secondary" @onclick="SelectAllCards">Tout sélectionner</button>
-        <button class="btn btn-sm btn-primary" title="Actualiser" @onclick="HandleRefreshClicked">
+        <button class="btn btn-sm btn-secondary" @onclick="SelectAllCards">@L["devices.toolbar.selectAll"]</button>
+        <button class="btn btn-sm btn-primary" title="@L["common.refresh"]" @onclick="HandleRefreshClicked">
             <span class="oi oi-reload"></span>
-            <span class="ms-1">Actualiser</span>
+            <span class="ms-1">@L["common.refresh"]</span>
         </button>
     </div>
 
     @if (SelectedCount > 0)
     {
         <div class="bulk-actions" @onclick:stopPropagation>
-            <span class="bulk-count"><strong>@SelectedCount</strong> poste@(SelectedCount > 1 ? "s" : "") coché@(SelectedCount > 1 ? "s" : "")</span>
-            <button class="btn btn-sm btn-secondary" title="Réveiller les postes cochés hors ligne (Wake-on-LAN)" @onclick="WakeSelected">
+            <span class="bulk-count"><strong>@SelectedCount</strong> @L["devices.bulk.selected", new { count = SelectedCount }]</span>
+            <button class="btn btn-sm btn-secondary" title="@L["devices.bulk.wakeTitle"]" @onclick="WakeSelected">
                 <span class="oi oi-power-standby"></span>
-                <span class="ms-1">Réveiller</span>
+                <span class="ms-1">@L["devices.action.wake"]</span>
             </button>
-            <button class="btn btn-sm btn-secondary" title="Mettre à jour l'agent des postes cochés en ligne" @onclick="UpdateSelected">
+            <button class="btn btn-sm btn-secondary" title="@L["devices.bulk.updateTitle"]" @onclick="UpdateSelected">
                 <span class="oi oi-cloud-download"></span>
-                <span class="ms-1">Mettre à jour l'agent</span>
+                <span class="ms-1">@L["devices.action.updateAgent"]</span>
             </button>
             <div class="input-group input-group-sm toolbar-item">
-                <select class="form-select" title="Groupe de destination" @bind="_bulkGroupId">
-                    <option value="">Changer de groupe…</option>
+                <select class="form-select" title="@L["devices.bulk.groupTitle"]" @bind="_bulkGroupId">
+                    <option value="">@L["devices.bulk.groupPlaceholder"]</option>
                     @foreach (var group in _deviceGroups)
                     {
                         <option @key="group.ID" value="@group.ID">@group.Name</option>
                     }
                 </select>
-                <button class="btn btn-secondary" title="Déplacer les postes cochés dans ce groupe" disabled="@string.IsNullOrEmpty(_bulkGroupId)" @onclick="MoveSelectedToGroup">
-                    Déplacer
+                <button class="btn btn-secondary" title="@L["devices.bulk.moveTitle"]" disabled="@string.IsNullOrEmpty(_bulkGroupId)" @onclick="MoveSelectedToGroup">
+                    @L["devices.bulk.move"]
                 </button>
             </div>
-            <button class="btn btn-sm btn-outline-danger" title="Désinstaller l'agent des postes cochés" @onclick="UninstallSelected">
+            <button class="btn btn-sm btn-outline-danger" title="@L["devices.bulk.uninstallTitle"]" @onclick="UninstallSelected">
                 <span class="oi oi-delete"></span>
-                <span class="ms-1">Désinstaller l'agent</span>
+                <span class="ms-1">@L["devices.action.uninstallAgent"]</span>
             </button>
-            <button class="btn btn-sm btn-danger" title="Effacer la fiche des postes cochés : un agent encore installé ne pourra plus se reconnecter" @onclick="RemoveSelected">
+            <button class="btn btn-sm btn-danger" title="@L["devices.bulk.removeTitle"]" @onclick="RemoveSelected">
                 <span class="oi oi-trash"></span>
-                <span class="ms-1">Supprimer</span>
+                <span class="ms-1">@L["devices.bulk.remove"]</span>
             </button>
-            <button class="btn btn-sm btn-link" @onclick="ClearSelection">Décocher</button>
+            <button class="btn btn-sm btn-link" @onclick="ClearSelection">@L["devices.bulk.clear"]</button>
         </div>
     }
 
     <div class="device-counters">
         <button class="counter counter-online @CounterClass(QuickFilter.Online)" @onclick="() => ToggleQuickFilter(QuickFilter.Online)" @onclick:stopPropagation>
-            <span class="dot"></span> En ligne <strong>@_allDevices.Count(x => x.IsOnline)</strong>
+            <span class="dot"></span> @L["devices.status.online"] <strong>@_allDevices.Count(x => x.IsOnline)</strong>
         </button>
         <button class="counter counter-outdated @CounterClass(QuickFilter.Outdated)" @onclick="() => ToggleQuickFilter(QuickFilter.Outdated)" @onclick:stopPropagation>
-            <span class="dot"></span> Agent obsolète <strong>@_allDevices.Count(IsOutdated)</strong>
+            <span class="dot"></span> @L["devices.status.outdated"] <strong>@_allDevices.Count(IsOutdated)</strong>
         </button>
         <button class="counter counter-offline @CounterClass(QuickFilter.Offline)" @onclick="() => ToggleQuickFilter(QuickFilter.Offline)" @onclick:stopPropagation>
-            <span class="dot"></span> Hors ligne <strong>@_allDevices.Count(x => !x.IsOnline)</strong>
+            <span class="dot"></span> @L["devices.status.offline"] <strong>@_allDevices.Count(x => !x.IsOnline)</strong>
         </button>
         <button class="counter counter-disk @CounterClass(QuickFilter.DiskFull)" @onclick="() => ToggleQuickFilter(QuickFilter.DiskFull)" @onclick:stopPropagation>
-            <span class="dot"></span> Disque ≥ 75 % <strong>@_allDevices.Count(IsDiskFull)</strong>
+            <span class="dot"></span> @L["devices.counter.diskFull"] <strong>@_allDevices.Count(IsDiskFull)</strong>
         </button>
         <button class="counter counter-uptime @CounterClass(QuickFilter.LongUptime)" @onclick="() => ToggleQuickFilter(QuickFilter.LongUptime)" @onclick:stopPropagation
-                title="Postes en ligne qui n'ont pas redémarré depuis 7 jours ou plus">
-            <span class="dot"></span> Allumé ≥ 7 j <strong>@_allDevices.Count(IsLongUptime)</strong>
+                title="@L["devices.counter.longUptimeTitle"]">
+            <span class="dot"></span> @L["devices.counter.longUptime"] <strong>@_allDevices.Count(IsLongUptime)</strong>
         </button>
     </div>
 
@@ -117,13 +117,13 @@
     </div>
 
     <div class="device-pager">
-        <button class="btn btn-sm btn-secondary" title="Page précédente" @onclick="PageDown">
+        <button class="btn btn-sm btn-secondary" title="@L["devices.pager.previous"]" @onclick="PageDown">
             <i class="oi oi-chevron-left"></i>
         </button>
-        <span>Page</span>
+        <span>@L["devices.pager.page"]</span>
         <input class="form-control form-control-sm pager-input" pattern="[0-9]*" @bind="_currentPage" @bind:event="oninput" />
-        <span>sur @TotalPages</span>
-        <button class="btn btn-sm btn-secondary" title="Page suivante" @onclick="PageUp">
+        <span>@L["devices.pager.of", new { total = TotalPages }]</span>
+        <button class="btn btn-sm btn-secondary" title="@L["devices.pager.next"]" @onclick="PageUp">
             <i class="oi oi-chevron-right"></i>
         </button>
         <select class="form-select form-select-sm pager-size" @bind="_devicesPerPage">
@@ -132,7 +132,7 @@
             <option value="100">100</option>
             <option value="200">200</option>
         </select>
-        <span>par page</span>
+        <span>@L["devices.pager.perPage"]</span>
     </div>
 
     <Terminal />

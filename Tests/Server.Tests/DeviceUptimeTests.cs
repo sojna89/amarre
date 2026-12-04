@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Remotely.Server.Data;
 using Remotely.Server.Services;
+using Remotely.Server.Tests.Localization;
 using Remotely.Shared.Entities;
 using System;
 
@@ -20,7 +21,7 @@ public class DeviceUptimeTests
     public void Duree(double hours, string expected, bool isLong)
     {
         var device = new Device { IsOnline = true, LastBootTime = Now.AddHours(-hours) };
-        Assert.AreEqual(expected, DeviceUptime.Format(DeviceUptime.Get(device, Now)));
+        Assert.AreEqual(expected, DeviceUptime.Format(DeviceUptime.Get(device, Now), RepoLocalizer.French));
         Assert.AreEqual(isLong, DeviceUptime.IsLong(device, Now));
     }
 
@@ -29,7 +30,7 @@ public class DeviceUptimeTests
     {
         Assert.IsNull(DeviceUptime.Get(new Device { IsOnline = false, LastBootTime = Now.AddDays(-40) }, Now));
         Assert.IsNull(DeviceUptime.Get(new Device { IsOnline = true }, Now));
-        Assert.AreEqual("—", DeviceUptime.Format(null));
+        Assert.AreEqual("—", DeviceUptime.Format(null, RepoLocalizer.French));
     }
 
     [TestMethod]

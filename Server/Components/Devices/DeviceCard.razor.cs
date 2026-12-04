@@ -212,7 +212,7 @@ public partial class DeviceCard : AuthComponentBase
         EnsureUserSet();
         if (!DataService.DoesUserHaveAccessToDevice(Device.ID, User))
         {
-            ToastService.ShowToast("Non autorisé.", classString: "bg-warning");
+            ToastService.ShowToast(L["common.unauthorized"], classString: "bg-warning");
             return;
         }
        
@@ -222,7 +222,7 @@ public partial class DeviceCard : AuthComponentBase
               Device.DeviceGroupID,
               Device.Notes);
 
-        ToastService.ShowToast("Paramètres de l'appareil enregistrés.");
+        ToastService.ShowToast(L["devices.toast.settingsSaved"]);
 
         await CircuitConnection.TriggerHeartbeat(Device.ID);
     }
@@ -233,12 +233,12 @@ public partial class DeviceCard : AuthComponentBase
         {
             EnsureUserSet();
 
-            ToastService.ShowToast("Envoi du fichier démarré.");
+            ToastService.ShowToast(L["devices.toast.uploadStarted"]);
 
             if (args.File.Size > AppConstants.MaxUploadFileSize)
             {
                 var maxFileSize = AppConstants.MaxUploadFileSize / 1000 / 1000;
-                ToastService.ShowToast2($"Le fichier dépasse la taille maximale autorisée ({maxFileSize} Mo).", ToastType.Warning);
+                ToastService.ShowToast2(L["devices.toast.fileTooLarge", new { max = maxFileSize }], ToastType.Warning);
                 return;
             }
             
@@ -248,17 +248,17 @@ public partial class DeviceCard : AuthComponentBase
 
             if (!result)
             {
-                ToastService.ShowToast("Appareil introuvable.", classString: "bg-warning");
+                ToastService.ShowToast(L["devices.notFound"], classString: "bg-warning");
             }
             else
             {
-                ToastService.ShowToast("Envoi du fichier terminé.");
+                ToastService.ShowToast(L["devices.toast.uploadCompleted"]);
             }
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error while uploading file to device.");
-            ToastService.ShowToast2("Échec de l'envoi du fichier", ToastType.Error);
+            ToastService.ShowToast2(L["devices.toast.uploadFailed"], ToastType.Error);
         }
         finally
         {
@@ -297,7 +297,7 @@ public partial class DeviceCard : AuthComponentBase
             builder.AddMarkupContent(0, $"<div style='white-space: pre'>{disksString}</div>");
         }
 
-        ModalService.ShowModal($"Disques de {Device.DeviceName}", modalBody);
+        ModalService.ShowModal(L["devices.disks.title", new { device = Device.DeviceName }], modalBody);
     }
 
     private void StartChat()
@@ -320,7 +320,7 @@ public partial class DeviceCard : AuthComponentBase
     {
         if (!ServiceSessionCache.TryGetConnectionId(Device.ID, out _))
         {
-            ToastService.ShowToast("Connexion de l'appareil introuvable", classString: "bg-danger");
+            ToastService.ShowToast(L["devices.toast.connectionNotFound"], classString: "bg-danger");
             return;
         }
 
@@ -334,7 +334,7 @@ public partial class DeviceCard : AuthComponentBase
 
         if (!await session.WaitForSessionReady(TimeSpan.FromSeconds(20)))
         {
-            ToastService.ShowToast("La session n'a pas pu démarrer", classString: "bg-danger");
+            ToastService.ShowToast(L["devices.toast.sessionFailed"], classString: "bg-danger");
             return;
         }
 
@@ -368,14 +368,12 @@ public partial class DeviceCard : AuthComponentBase
     private async Task UpdateAgent()
     {
         await CircuitConnection.UpdateAgents(new[] { Device.ID });
-        ToastService.ShowToast("Demande de mise à jour envoyée.");
+        ToastService.ShowToast(L["devices.toast.updateSent"]);
     }
 
     private async Task UninstallAgent()
     {
-        var result = await JsInterop.Confirm(
-            "Désinstaller l'agent de ce poste ? C'est définitif.\n\n" +
-            "Poste hors ligne : il ne reçoit pas l'ordre, son agent reste installé et ne pourra plus se reconnecter.");
+        var result = await JsInterop.Confirm(L["devices.card.confirmUninstall"]);
         if (result)
         {
             await CircuitConnection.UninstallAgents(new[] { Device.ID });
@@ -389,15 +387,11 @@ public partial class DeviceCard : AuthComponentBase
         var result = await CircuitConnection.WakeDevice(Device);
         if (result.IsSuccess)
         {
-            ToastService.ShowToast2(
-                "Commande de réveil envoyée aux appareils voisins.", 
-                ToastType.Success);
+            ToastService.ShowToast2(L["devices.toast.wakeSent"], ToastType.Success);
         }
         else
         {
-            ToastService.ShowToast2(
-                $"Échec du réveil. Raison : {result.Reason}", 
-                ToastType.Error);
+            ToastService.ShowToast2(L["devices.toast.wakeOneFailed", new { reason = result.Reason }], ToastType.Error);
         }
     }
 }
