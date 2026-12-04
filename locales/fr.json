@@ -936,5 +936,17 @@
   "desktop.fileTransfer.completeOpenFolder": "Transfert terminé. Ouvrir le dossier ?",
   "desktop.fileTransfer.completeTitle": "Transfert terminé",
   "desktop.fileTransfer.savedTo": "Fichiers enregistrés dans :\n\n{folder}",
-  "desktop.fileTransfer.completeSavedTo": "Transfert terminé. Fichiers enregistrés dans :\n\n{folder}"
+  "desktop.fileTransfer.completeSavedTo": "Transfert terminé. Fichiers enregistrés dans :\n\n{folder}",
+  "viewer.toast.switchingScreen": "Passage sur {screen}…",
+  "validation.publicUrl": "Adresse http:// ou https:// complète attendue, par exemple https://amarre.example.",
+  "model.RemotelyUserOptions.DisplayName": "Votre nom",
+  "model.RemotelyUserOptions.CommandModeShortcutPSCore": "Raccourci PowerShell Core",
+  "model.RemotelyUserOptions.CommandModeShortcutWinPS": "Raccourci Windows PowerShell",
+  "model.RemotelyUserOptions.CommandModeShortcutCMD": "Raccourci CMD",
+  "model.RemotelyUserOptions.CommandModeShortcutBash": "Raccourci Bash",
+  "model.RemotelyUserOptions.Theme": "Thème",
+  "colorPicker.sample": "Aperçu de la couleur :",
+  "colorPicker.red": "Rouge",
+  "colorPicker.green": "Vert",
+  "colorPicker.blue": "Bleu"
 }
