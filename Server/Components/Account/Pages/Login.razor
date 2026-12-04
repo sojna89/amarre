@@ -10,26 +10,26 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Connexion</PageTitle>
+<PageTitle>@L["account.login.title"]</PageTitle>
 
-<h1>Connexion</h1>
+<h1>@L["account.login.title"]</h1>
 <div class="row">
     <div class="col-md-4">
         <section>
             <StatusMessage Message="@errorMessage" />
             <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
-                <DataAnnotationsValidator />
-                <h2>Connectez-vous avec un compte local.</h2>
+                <LocalizedDataAnnotationsValidator />
+                <h2>@L["account.login.heading"]</h2>
                 <hr />
                 <ValidationSummary class="text-danger" role="alert" />
                 <div class="form-floating mb-3">
                     <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                    <label for="email" class="form-label">Adresse e-mail</label>
+                    <label for="email" class="form-label">@L["account.field.email"]</label>
                     <ValidationMessage For="() => Input.Email" class="text-danger" />
                 </div>
                 <div class="form-floating mb-3">
                     <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
-                    <label for="password" class="form-label">Mot de passe</label>
+                    <label for="password" class="form-label">@L["account.field.password"]</label>
                     <ValidationMessage For="() => Input.Password" class="text-danger" />
                 </div>
                 <div class="checkbox mb-3">
@@ -38,22 +38,22 @@
                             @bind-Value="Input.RememberMe" 
                             class="darker-border-checkbox form-check-input ms-0 d-inline-block position-relative align-middle mt-0" />
                         <span class="align-middle">
-                            Se souvenir de moi
+                            @L["account.field.rememberMe"]
                         </span>
                     </label>
                 </div>
                 <div>
-                    <button type="submit" class="w-100 btn btn-lg btn-primary">Connexion</button>
+                    <button type="submit" class="w-100 btn btn-lg btn-primary">@L["account.login.title"]</button>
                 </div>
                 <div>
                     <p>
-                        <a href="Account/ForgotPassword">Mot de passe oublié ?</a>
+                        <a href="Account/ForgotPassword">@L["account.forgotPassword.heading"]</a>
                     </p>
                     <p>
-                        <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Créer un compte</a>
+                        <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">@L["account.login.register"]</a>
                     </p>
                     <p>
-                        <a href="Account/ResendEmailConfirmation">Renvoyer l'e-mail de confirmation</a>
+                        <a href="Account/ResendEmailConfirmation">@L["account.resendEmailConfirmation.title"]</a>
                     </p>
                 </div>
             </EditForm>
@@ -113,21 +113,21 @@
         }
         else
         {
-            errorMessage = "Erreur : tentative de connexion invalide.";
+            errorMessage = L["account.error.invalidLogin"];
         }
     }
 
     private sealed class InputModel
     {
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
-        [EmailAddress(ErrorMessage = "Adresse e-mail invalide.")]
+        [Required]
+        [EmailAddress]
         public string Email { get; set; } = "";
 
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
+        [Required]
         [DataType(DataType.Password)]
         public string Password { get; set; } = "";
 
-        [Display(Name = "Se souvenir de moi ?")]
+        [Display(Name = "account.field.rememberMe")]
         public bool RememberMe { get; set; }
     }
 }

@@ -1,6 +1,7 @@
 ﻿@if (!string.IsNullOrEmpty(DisplayMessage))
 {
-    var statusMessageClass = DisplayMessage.StartsWith("Erreur") ? "danger" : "success";
+    @* Message d'erreur : commence par account.status.errorPrefix (« Erreur »), dans toutes les langues (testé). *@
+    var statusMessageClass = DisplayMessage.StartsWith(L["account.status.errorPrefix"].Value, StringComparison.Ordinal) ? "danger" : "success";
     <div class="alert alert-@statusMessageClass" role="alert">
         @DisplayMessage
     </div>

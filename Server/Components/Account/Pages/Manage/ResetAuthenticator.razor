@@ -9,24 +9,23 @@
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<ResetAuthenticator> Logger
 
-<PageTitle>Réinitialiser la clé d'authentification</PageTitle>
+<PageTitle>@L["account.resetAuthenticator.title"]</PageTitle>
 
 <StatusMessage />
-<h3>Réinitialiser la clé d'authentification</h3>
+<h3>@L["account.resetAuthenticator.title"]</h3>
 <div class="alert alert-warning" role="alert">
     <p>
         <span class="glyphicon glyphicon-warning-sign"></span>
-        <strong>Après réinitialisation, votre application d'authentification ne fonctionnera plus tant que vous ne l'aurez pas reconfigurée.</strong>
+        <strong>@L["account.resetAuthenticator.warning"]</strong>
     </p>
     <p>
-        La double authentification est désactivée jusqu'à la vérification de l'application.
-        Si vous n'allez pas au bout de la configuration, vous risquez de perdre l'accès à votre compte.
+        @L["account.resetAuthenticator.text"]
     </p>
 </div>
 <div>
     <form @formname="reset-authenticator" @onsubmit="OnSubmitAsync" method="post">
         <AntiforgeryToken />
-        <button class="btn btn-danger" type="submit">Réinitialiser la clé</button>
+        <button class="btn btn-danger" type="submit">@L["account.resetAuthenticator.submit"]</button>
     </form>
 </div>
 
@@ -46,7 +45,7 @@
 
         RedirectManager.RedirectToWithStatus(
             "Account/Manage/EnableAuthenticator",
-            "Clé réinitialisée : configurez votre application d'authentification avec la nouvelle clé.",
+            L["account.resetAuthenticator.success"],
             HttpContext);
     }
 }

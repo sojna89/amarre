@@ -2,23 +2,23 @@
 
 @inject IdentityUserAccessor UserAccessor
 
-<PageTitle>Données personnelles</PageTitle>
+<PageTitle>@L["account.personalData.title"]</PageTitle>
 
 <StatusMessage />
-<h3>Données personnelles</h3>
+<h3>@L["account.personalData.title"]</h3>
 
 <div class="row">
     <div class="col-md-6">
-        <p>Votre compte contient des données personnelles que vous avez fournies. Vous pouvez les télécharger ou les supprimer ici.</p>
+        <p>@L["account.personalData.text"]</p>
         <p>
-            <strong>Supprimer ces données supprime définitivement votre compte, sans retour possible.</strong>
+            <strong>@L["account.personalData.deleteWarning"]</strong>
         </p>
         <form action="Account/Manage/DownloadPersonalData" method="post">
             <AntiforgeryToken />
-            <button class="btn btn-primary" type="submit">Télécharger</button>
+            <button class="btn btn-primary" type="submit">@L["account.personalData.download"]</button>
         </form>
         <p>
-            <a href="Account/Manage/DeletePersonalData" class="btn btn-danger">Supprimer</a>
+            <a href="Account/Manage/DeletePersonalData" class="btn btn-danger">@L["common.delete"]</a>
         </p>
     </div>
 </div>

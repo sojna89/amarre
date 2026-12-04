@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Localization;
 using Remotely.Server.Extensions;
 using Microsoft.AspNetCore.DataProtection;
 using Bitbound.SimpleMessenger;
@@ -123,6 +124,7 @@ services.AddIdentityCore<RemotelyUser>(options =>
 })
     .AddEntityFrameworkStores<AppDb>()
     .AddSignInManager<AccountSignInManager>()
+    .AddErrorDescriber<AmarreIdentityErrorDescriber>()
     .AddDefaultTokenProviders();
 
 services.AddScoped<IAuthorizationHandler, TwoFactorRequiredHandler>();
@@ -227,8 +229,9 @@ services.AddRateLimiter(options =>
     options.OnRejected = (context, cancellationToken) =>
     {
         context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        var localizer = context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer>();
         return new ValueTask(context.HttpContext.Response.WriteAsync(
-            "Trop de tentatives : réessayez dans une minute.", cancellationToken));
+            localizer["account.tooManyAttempts"], cancellationToken));
     };
 
     options.AddConcurrencyLimiter(RatePolicyNames.AgentUpdateDownloads, clOptions =>

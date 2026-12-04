@@ -8,25 +8,24 @@
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<Disable2fa> Logger
 
-<PageTitle>Désactiver la double authentification</PageTitle>
+<PageTitle>@L["account.disable2fa.title"]</PageTitle>
 
 <StatusMessage />
-<h3>Désactiver la double authentification</h3>
+<h3>@L["account.disable2fa.title"]</h3>
 
 <div class="alert alert-warning" role="alert">
     <p>
-        <strong>Cette action désactive seulement la double authentification.</strong>
+        <strong>@L["account.disable2fa.warning"]</strong>
     </p>
     <p>
-        Elle ne change pas la clé utilisée par l'application d'authentification. Pour changer cette clé,
-        <a href="Account/Manage/ResetAuthenticator">réinitialisez la clé d'authentification</a>.
+        @L.Html("account.disable2fa.keyUnchanged")
     </p>
 </div>
 
 <div>
     <form @formname="disable-2fa" @onsubmit="OnSubmitAsync" method="post">
         <AntiforgeryToken />
-        <button class="btn btn-danger" type="submit">Désactiver</button>
+        <button class="btn btn-danger" type="submit">@L["account.disable2fa.submit"]</button>
     </form>
 </div>
 
@@ -58,7 +57,7 @@
         Logger.LogInformation("User with ID '{UserId}' has disabled 2fa.", userId);
         RedirectManager.RedirectToWithStatus(
             "Account/Manage/TwoFactorAuthentication",
-            "Double authentification désactivée. Vous pourrez la réactiver en configurant une application d'authentification.",
+            L["account.disable2fa.success"],
             HttpContext);
     }
 }

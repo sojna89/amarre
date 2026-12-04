@@ -1,9 +1,13 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
 using Remotely.Shared.Entities;
 
 namespace Remotely.Server.Components.Account;
 
-internal sealed class IdentityUserAccessor(UserManager<RemotelyUser> userManager, IdentityRedirectManager redirectManager)
+internal sealed class IdentityUserAccessor(
+    UserManager<RemotelyUser> userManager,
+    IdentityRedirectManager redirectManager,
+    IStringLocalizer localizer)
 {
     public async Task<RemotelyUser> GetRequiredUserAsync(HttpContext context)
     {
@@ -11,7 +15,7 @@ internal sealed class IdentityUserAccessor(UserManager<RemotelyUser> userManager
 
         if (user is null)
         {
-            redirectManager.RedirectToWithStatus("Account/InvalidUser", $"Erreur : impossible de charger l'utilisateur d'ID '{userManager.GetUserId(context.User)}'.", context);
+            redirectManager.RedirectToWithStatus("Account/InvalidUser", localizer["account.error.userIdNotLoaded", new { userId = userManager.GetUserId(context.User) }], context);
         }
 
         return user;

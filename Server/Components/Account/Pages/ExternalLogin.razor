@@ -16,30 +16,28 @@
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<ExternalLogin> Logger
 
-<PageTitle>Inscription</PageTitle>
+<PageTitle>@L["account.register.title"]</PageTitle>
 
 <StatusMessage Message="@message" />
-<h1>Inscription</h1>
-<h2>Associer votre compte @ProviderDisplayName.</h2>
+<h1>@L["account.register.title"]</h1>
+<h2>@L["account.externalLogin.heading", new { provider = ProviderDisplayName }]</h2>
 <hr />
 
 <div  class="alert alert-info">
-    Vous êtes authentifié auprès de <strong>@ProviderDisplayName</strong>.
-    Saisissez une adresse e-mail pour ce site puis cliquez sur « S'inscrire » pour terminer
-    la connexion.
+    @L.Html("account.externalLogin.info", new { provider = ProviderDisplayName })
 </div>
 
 <div class="row">
     <div class="col-md-4">
         <EditForm Model="Input" OnValidSubmit="OnValidSubmitAsync" FormName="confirmation" method="post">
-            <DataAnnotationsValidator />
+            <LocalizedDataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert" />
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.Email" class="form-control" autocomplete="email" placeholder="Votre adresse e-mail" />
-                <label for="email" class="form-label">Adresse e-mail</label>
+                <InputText @bind-Value="Input.Email" class="form-control" autocomplete="email" placeholder="@L["account.externalLogin.emailPlaceholder"]" />
+                <label for="email" class="form-label">@L["account.field.email"]</label>
                 <ValidationMessage For="() => Input.Email" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">S'inscrire</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@L["account.register.submit"]</button>
         </EditForm>
     </div>
 </div>
@@ -72,13 +70,13 @@
         Input ??= new();
         if (RemoteError is not null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", $"Erreur du fournisseur externe : {RemoteError}", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Login", L["account.error.externalProvider", new { error = RemoteError }], HttpContext);
         }
 
         var info = await SignInManager.GetExternalLoginInfoAsync();
         if (info is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Erreur lors du chargement des informations de connexion externe.", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Login", L["account.error.externalLoginInfo"], HttpContext);
         }
 
         externalLoginInfo = info;
@@ -162,7 +160,7 @@
             }
         }
 
-        message = $"Erreur : {string.Join(",", result.Errors.Select(error => error.Description))}";
+        message = L["account.error.identity", new { errors = string.Join(",", result.Errors.Select(error => error.Description)) }];
     }
 
     private RemotelyUser CreateUser()
@@ -189,8 +187,8 @@
 
     private sealed class InputModel
     {
-        [Required(ErrorMessage = "Ce champ est obligatoire.")]
-        [EmailAddress(ErrorMessage = "Adresse e-mail invalide.")]
+        [Required]
+        [EmailAddress]
         public string Email { get; set; } = "";
     }
 }

@@ -9,26 +9,26 @@
 @inject IdentityUserAccessor UserAccessor
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Profil</PageTitle>
+<PageTitle>@L["account.profile.title"]</PageTitle>
 
-<h3>Profil</h3>
+<h3>@L["account.profile.title"]</h3>
 <StatusMessage />
 
 <div class="row">
     <div class="col-md-6">
         <EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post">
-            <DataAnnotationsValidator />
+            <LocalizedDataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert" />
             <div class="form-floating mb-3">
-                <input type="text" value="@username" class="form-control" placeholder="Nom d'utilisateur" disabled />
-                <label for="username" class="form-label">Nom d'utilisateur</label>
+                <input type="text" value="@username" class="form-control" placeholder="@L["account.field.userName"]" disabled />
+                <label for="username" class="form-label">@L["account.field.userName"]</label>
             </div>
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.PhoneNumber" class="form-control" placeholder="Téléphone" />
-                <label for="phone-number" class="form-label">Téléphone</label>
+                <InputText @bind-Value="Input.PhoneNumber" class="form-control" placeholder="@L["account.field.phoneNumber"]" />
+                <label for="phone-number" class="form-label">@L["account.field.phoneNumber"]</label>
                 <ValidationMessage For="() => Input.PhoneNumber" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Enregistrer</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@L["common.save"]</button>
         </EditForm>
     </div>
 </div>
@@ -61,18 +61,18 @@
             var setPhoneResult = await UserManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
             if (!setPhoneResult.Succeeded)
             {
-                RedirectManager.RedirectToCurrentPageWithStatus("Erreur : impossible d'enregistrer le téléphone.", HttpContext);
+                RedirectManager.RedirectToCurrentPageWithStatus(L["account.error.savePhone"], HttpContext);
             }
         }
 
         await SignInManager.RefreshSignInAsync(user);
-        RedirectManager.RedirectToCurrentPageWithStatus("Votre profil a été mis à jour.", HttpContext);
+        RedirectManager.RedirectToCurrentPageWithStatus(L["account.profile.success"], HttpContext);
     }
 
     private sealed class InputModel
     {
-        [Phone(ErrorMessage = "Numéro de téléphone invalide.")]
-        [Display(Name = "Téléphone")]
+        [Phone]
+        [Display(Name = "account.field.phoneNumber")]
         public string? PhoneNumber { get; set; }
     }
 }

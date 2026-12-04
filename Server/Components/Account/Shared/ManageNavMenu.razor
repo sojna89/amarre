@@ -5,25 +5,25 @@
 
 <ul class="nav nav-pills flex-column">
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage" Match="NavLinkMatch.All">Profil</NavLink>
+        <NavLink class="nav-link" href="Account/Manage" Match="NavLinkMatch.All">@L["account.profile.title"]</NavLink>
     </li>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/Email">E-mail</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/Email">@L["account.nav.email"]</NavLink>
     </li>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/ChangePassword">Mot de passe</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/ChangePassword">@L["account.field.password"]</NavLink>
     </li>
     @if (hasExternalLogins)
     {
         <li class="nav-item">
-            <NavLink class="nav-link" href="Account/Manage/ExternalLogins">Connexions externes</NavLink>
+            <NavLink class="nav-link" href="Account/Manage/ExternalLogins">@L["account.externalLogins.title"]</NavLink>
         </li>
     }
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/TwoFactorAuthentication">Double authentification</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/TwoFactorAuthentication">@L["account.twoFactor.title"]</NavLink>
     </li>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/PersonalData">Données personnelles</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/PersonalData">@L["account.personalData.title"]</NavLink>
     </li>
 </ul>
 

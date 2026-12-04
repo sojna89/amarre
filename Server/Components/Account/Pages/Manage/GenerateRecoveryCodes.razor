@@ -8,7 +8,7 @@
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<GenerateRecoveryCodes> Logger
 
-<PageTitle>Générer des codes de récupération</PageTitle>
+<PageTitle>@L["account.generateRecoveryCodes.title"]</PageTitle>
 
 @if (recoveryCodes is not null)
 {
@@ -16,24 +16,23 @@
 }
 else
 {
-    <h3>Générer des codes de récupération</h3>
+    <h3>@L["account.generateRecoveryCodes.title"]</h3>
     <div class="alert alert-warning" role="alert">
         <p>
             <span class="glyphicon glyphicon-warning-sign"></span>
-            <strong>Conservez ces codes en lieu sûr.</strong>
+            <strong>@L["account.generateRecoveryCodes.warning"]</strong>
         </p>
         <p>
-            Si vous perdez votre appareil sans avoir ces codes, vous perdrez l'accès à votre compte.
+            @L["account.generateRecoveryCodes.text"]
         </p>
         <p>
-            Générer de nouveaux codes ne change pas la clé de l'application d'authentification. Pour changer cette clé,
-            <a href="Account/Manage/ResetAuthenticator">réinitialisez la clé d'authentification</a>.
+            @L.Html("account.generateRecoveryCodes.keyUnchanged")
         </p>
     </div>
     <div>
         <form @formname="generate-recovery-codes" @onsubmit="OnSubmitAsync" method="post">
             <AntiforgeryToken />
-            <button class="btn btn-danger" type="submit">Générer les codes</button>
+            <button class="btn btn-danger" type="submit">@L["account.generateRecoveryCodes.submit"]</button>
         </form>
     </div>
 }
@@ -61,7 +60,7 @@ else
     {
         var userId = await UserManager.GetUserIdAsync(user);
         recoveryCodes = await UserManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
-        message = "Nouveaux codes de récupération générés.";
+        message = L["account.generateRecoveryCodes.success"];
 
         Logger.LogInformation("User with ID '{UserId}' has generated new 2FA recovery codes.", userId);
     }

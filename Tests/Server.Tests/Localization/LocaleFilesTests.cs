@@ -206,9 +206,13 @@ public partial class LocaleFilesTests
         return values;
     }
 
-    // L["clé"], L["clé", …], L.Label("clé"), L.Html("clé") (C#, Razor) et t("clé") (viewer TypeScript).
-    [GeneratedRegex("""\b(?:L|Localizer)(?:\[|\.Label\(|\.Html\()\s*"([^"]+)"\s*[,\])]""")]
+    // L["clé"], L["clé", …], L.Label("clé"), L.Html("clé"), localizer["clé"] (C#, Razor) et t("clé") (viewer TypeScript).
+    [GeneratedRegex("""\b(?:L|_?[Ll]ocalizer)(?:\[|\.Label\(|\.Html\()\s*"([^"]+)"\s*[,\])]""")]
     private static partial Regex CSharpKeyRegex();
+
+    // Clé dans un attribut : [Display(Name = "account.field.email")], [Compare(…, ErrorMessage = "account.validation.…")].
+    [GeneratedRegex("""\b(?:Display\(Name|ErrorMessage)\s*=\s*"([a-z]\w*(?:\.\w+)+)"\s*[,)]""")]
+    private static partial Regex AttributeKeyRegex();
 
     [GeneratedRegex("""\bt\(\s*["']([^"']+)["']""")]
     private static partial Regex TypeScriptKeyRegex();
@@ -243,7 +247,12 @@ public partial class LocaleFilesTests
                         {
                             continue;
                         }
-                        foreach (Match match in regex.Matches(line))
+                        var matches = regex.Matches(line).AsEnumerable();
+                        if (regex != TypeScriptKeyRegex())
+                        {
+                            matches = matches.Concat(AttributeKeyRegex().Matches(line));
+                        }
+                        foreach (var match in matches)
                         {
                             used.TryAdd(match.Groups[1].Value, relative);
                         }

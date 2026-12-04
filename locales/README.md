@@ -30,6 +30,8 @@ Un fichier JSON par langue : `fr.json`, `en.json`, `pt-BR.json`…
 - `viewer.*` pour la page de prise en main : seules ces clés sont envoyées au navigateur.
 - `model.<Type>.<Propriété>` pour le nom affiché d'une propriété (`model.Device.AgentVersion`, utilisé pour le tri des appareils).
 - `enum.<Type>.<Valeur>` pour une valeur d'énumération affichée (`enum.RepeatInterval.Daily`).
+- `validation.*` pour les messages génériques des formulaires (`validation.required`), `identity.<Code>` pour les erreurs
+  d'ASP.NET Identity (`identity.PasswordTooShort`).
 - Les clés commençant par `_` ne sont pas des messages (`_meta.name` : nom affiché de la langue).
 
 ## Messages (ICU MessageFormat)
@@ -72,14 +74,23 @@ Toujours passer une date ou un nombre en paramètre (`{date, date, short}`), jam
 - Accolades à afficher telles quelles : les mettre entre apostrophes, `'{id-clé}:{secret}'`.
 - Un nombre affiché à côté d'un texte (`<strong>3</strong> postes cochés`) : le nombre reste dans la page, le message ne porte
   que le texte (`{count, plural, one {poste coché} other {postes cochés}}`).
+- Formulaires : `<LocalizedDataAnnotationsValidator />` à la place de `<DataAnnotationsValidator />`. Les attributs
+  (`[Required]`, `[StringLength]`, `[EmailAddress]`…) prennent sans rien écrire le message `validation.*` correspondant,
+  avec `{field}` (nom du champ), `{min}`, `{max}`, `{other}`. Nom du champ : `[Display(Name = "account.field.email")]` (une clé).
+  Message propre à un champ : `ErrorMessage = "account.validation.passwordMismatch"` (une clé : un texte écrit en dur
+  n'est pas affiché).
+- Pages de compte : un message d'état d'erreur commence par `account.status.errorPrefix` (« Erreur ») pour s'afficher en
+  rouge ; les clés `account.error.*` doivent donc commencer par ce mot dans chaque langue.
 - Viewer (TypeScript) : `t("viewer.connect")`, `t("viewer.devices", { count })` depuis `src/I18n.js`.
 
 ## Contrôles (tests `Server.Tests/Localization`)
 
 - Chaque message est un ICU valide, avec des formats portables.
-- Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `L.Html("…")`, `t("…")`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`.
+- Chaque clé utilisée dans le code (`L["…"]`, `L.Label("…")`, `L.Html("…")`, `[Display(Name = "…")]`, `ErrorMessage = "…"`, `t("…")`) existe dans `fr.json` ; celles du viewer commencent par `viewer.`.
 - Chaque propriété d'un modèle affichée par `L.DisplayName` a sa clé `model.*`, chaque valeur d'énumération affichée par `L.EnumValue` sa clé `enum.*`.
 - Une traduction n'a que des clés de `fr.json`, avec les mêmes paramètres.
+- Chaque erreur d'Identity a sa clé `identity.*` ; chaque `account.error.*` commence par `account.status.errorPrefix` ;
+  aucun formulaire n'utilise `<DataAnnotationsValidator />`.
 
 ## Ajouter ou corriger des traductions sans recompiler
 

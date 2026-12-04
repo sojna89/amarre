@@ -10,12 +10,12 @@
 @inject IUserStore<RemotelyUser> UserStore
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Connexions externes</PageTitle>
+<PageTitle>@L["account.externalLogins.title"]</PageTitle>
 
 <StatusMessage />
 @if (currentLogins?.Count > 0)
 {
-    <h3>Connexions enregistrées</h3>
+    <h3>@L["account.externalLogins.registered"]</h3>
     <table class="table">
         <tbody>
             @foreach (var login in currentLogins)
@@ -30,7 +30,7 @@
                                 <div>
                                     <input type="hidden" name="@nameof(LoginProvider)" value="@login.LoginProvider" />
                                     <input type="hidden" name="@nameof(ProviderKey)" value="@login.ProviderKey" />
-                                    <button type="submit" class="btn btn-primary" title="Retirer la connexion @login.ProviderDisplayName de votre compte">Retirer</button>
+                                    <button type="submit" class="btn btn-primary" title="@(L["account.externalLogins.removeTitle", new { provider = login.ProviderDisplayName }])">@L["common.remove"]</button>
                                 </div>
                             </form>
                         }
@@ -46,7 +46,7 @@
 }
 @if (otherLogins?.Count > 0)
 {
-    <h4>Ajouter un autre service de connexion.</h4>
+    <h4>@L["account.externalLogins.addOther"]</h4>
     <hr />
     <form class="form-horizontal" action="Account/Manage/LinkExternalLogin" method="post">
         <AntiforgeryToken />
@@ -54,7 +54,7 @@
             <p>
                 @foreach (var provider in otherLogins)
                 {
-                    <button type="submit" class="btn btn-primary" name="Provider" value="@provider.Name" title="Se connecter avec votre compte @provider.DisplayName">
+                    <button type="submit" class="btn btn-primary" name="Provider" value="@provider.Name" title="@(L["account.externalLogins.signInWith", new { provider = provider.DisplayName }])">
                         @provider.DisplayName
                     </button>
                 }
@@ -110,11 +110,11 @@
         var result = await UserManager.RemoveLoginAsync(user, LoginProvider!, ProviderKey!);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Erreur : la connexion externe n'a pas été retirée.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["account.error.externalLoginNotRemoved"], HttpContext);
         }
 
         await SignInManager.RefreshSignInAsync(user);
-        RedirectManager.RedirectToCurrentPageWithStatus("Connexion externe retirée.", HttpContext);
+        RedirectManager.RedirectToCurrentPageWithStatus(L["account.externalLogins.removed"], HttpContext);
     }
 
     private async Task OnGetLinkLoginCallbackAsync()
@@ -123,18 +123,18 @@
         var info = await SignInManager.GetExternalLoginInfoAsync(userId);
         if (info is null)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Erreur : impossible de charger la connexion externe.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["account.error.externalLoginNotLoaded"], HttpContext);
         }
 
         var result = await UserManager.AddLoginAsync(user, info);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Erreur : connexion externe non ajoutée. Elle ne peut être associée qu'à un seul compte.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["account.error.externalLoginNotAdded"], HttpContext);
         }
 
         // Clear the existing external cookie to ensure a clean login process
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
-        RedirectManager.RedirectToCurrentPageWithStatus("Connexion externe ajoutée.", HttpContext);
+        RedirectManager.RedirectToCurrentPageWithStatus(L["account.externalLogins.added"], HttpContext);
     }
 }
