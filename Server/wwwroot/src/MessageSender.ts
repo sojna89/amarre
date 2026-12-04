@@ -24,6 +24,7 @@ import { CreateGUID } from "./Utilities.js";
 import { FileTransferProgress, ScreenViewer, ShowToast } from "./UI.js";
 import { DtoType } from "./Enums/DtoType.js";
 import { RemoteControlMode } from "./Enums/RemoteControlMode.js";
+import { t } from "./I18n.js";
 
 export class MessageSender {
     async GetWindowsSessions() {
@@ -43,7 +44,7 @@ export class MessageSender {
         var dto = new SelectScreenDto(displayName);
         ScreenViewer.classList.add("switching");
         setTimeout(() => ScreenViewer.classList.remove("switching"), 400);
-        ShowToast(`Passage sur ${displayLabel || displayName}…`);
+        ShowToast(t("viewer.toast.switchingScreen", { screen: displayLabel || displayName }));
         await ViewerApp.ViewerHubConnection.SendDtoToClient(dto, DtoType.SelectScreen);
     }
     async SendMouseMove(percentX: number, percentY: number) {

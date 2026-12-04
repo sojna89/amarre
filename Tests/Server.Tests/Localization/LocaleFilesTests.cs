@@ -156,6 +156,7 @@ public partial class LocaleFilesTests
 
     [TestMethod]
     [DataRow(typeof(Device))]
+    [DataRow(typeof(Remotely.Shared.Models.RemotelyUserOptions))]
     public void DisplayedModelProperties_HaveKeys(Type model)
     {
         // Noms de propriété affichés par L.DisplayName(…) (ex. tri des appareils) : clé model.<Type>.<Propriété>.

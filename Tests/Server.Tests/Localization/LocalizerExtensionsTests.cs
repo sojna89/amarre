@@ -18,8 +18,10 @@ public class LocalizerExtensionsTests
     public void DisplayName_UsesModelKey_ThenDisplayAttribute_ThenPropertyName()
     {
         Assert.AreEqual("Version de l'agent", L.DisplayName(typeof(Device).GetProperty(nameof(Device.AgentVersion))!));
-        // Sans clé model.RemotelyUserOptions.* : le [Display(Name = …)] de la propriété.
-        Assert.AreEqual("Display Name", L.DisplayName(typeof(RemotelyUserOptions).GetProperty(nameof(RemotelyUserOptions.DisplayName))!));
+        Assert.AreEqual("Votre nom", L.DisplayName(typeof(RemotelyUserOptions).GetProperty(nameof(RemotelyUserOptions.DisplayName))!));
+        // Sans clé model.* : le [Display(Name = …)] de la propriété, traduit si c'est une clé.
+        Assert.AreEqual("Display Name", L.DisplayName(typeof(Sample).GetProperty(nameof(Sample.Text))!));
+        Assert.AreEqual("Nom du produit", L.DisplayName(typeof(Sample).GetProperty(nameof(Sample.Key))!));
         Assert.AreEqual(nameof(Device.ID), L.DisplayName(typeof(Device).GetProperty(nameof(Device.ID))!));
     }
 
@@ -37,6 +39,15 @@ public class LocalizerExtensionsTests
         var catalog = new LocaleCatalog([LocaleCatalog.Parse("fr", """{ "html": "<a href=\"/x\">Lien</a> {name}" }""")]);
         var localizer = new AmarreStringLocalizer(new MessageLocalizer(catalog), new FrenchOnly());
         Assert.AreEqual("<a href=\"/x\">Lien</a> &lt;script&gt;", localizer.Html("html", new { name = "<script>" }).Value);
+    }
+
+    private sealed class Sample
+    {
+        [System.ComponentModel.DataAnnotations.Display(Name = "Display Name")]
+        public string? Text { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Display(Name = "branding.productName")]
+        public string? Key { get; set; }
     }
 
     private sealed class FrenchOnly : ILanguageProvider

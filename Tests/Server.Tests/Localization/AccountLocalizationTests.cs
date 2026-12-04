@@ -78,6 +78,19 @@ public class AccountLocalizationTests
     }
 
     [TestMethod]
+    public void Validator_TranslatesCustomAttributes_AndModelFieldNames()
+    {
+        var url = LocalizedDataAnnotationsValidator.GetErrors(
+            L, new UrlForm(), typeof(UrlForm).GetProperty(nameof(UrlForm.Url))!, "ftp://x").Single();
+        Assert.AreEqual(L["validation.publicUrl"].Value, url);
+
+        // Nom du champ : clé model.RemotelyUserOptions.*, et non le [Display] anglais du modèle partagé.
+        var options = new Remotely.Shared.Models.RemotelyUserOptions { CommandModeShortcutBash = "/trop-long-pour-un-raccourci" };
+        var property = typeof(Remotely.Shared.Models.RemotelyUserOptions).GetProperty(nameof(options.CommandModeShortcutBash))!;
+        StringAssert.Contains(LocalizedDataAnnotationsValidator.GetErrors(L, options, property, options.CommandModeShortcutBash).Single(), "Raccourci Bash");
+    }
+
+    [TestMethod]
     public void IdentityErrors_AreTranslated()
     {
         var describer = new AmarreIdentityErrorDescriber(L);
@@ -143,6 +156,12 @@ public class AccountLocalizationTests
 
         [Required(ErrorMessage = "Texte écrit en dur.")]
         public string? Code { get; set; }
+    }
+
+    private sealed class UrlForm
+    {
+        [Remotely.Server.Models.PublicUrl]
+        public string? Url { get; set; }
     }
 
     private sealed class Unknown

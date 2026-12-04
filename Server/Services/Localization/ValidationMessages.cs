@@ -87,6 +87,7 @@ public static class ValidationMessages
         UrlAttribute => "validation.url",
         CompareAttribute => "validation.compare",
         RegularExpressionAttribute => "validation.regularExpression",
+        Models.PublicUrlAttribute => "validation.publicUrl",
         _ => null,
     };
 }
