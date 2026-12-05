@@ -5,9 +5,9 @@
 # Amarre
 
 **Prise en main et scripts à distance, auto-hébergés.**
-Un fork maintenu de [Remotely](https://github.com/immense/Remotely), en français et en anglais.
+Un fork maintenu de [Remotely](https://github.com/immense/Remotely), en français, en anglais et en portugais du Brésil.
 
-*Self-hosted remote control and remote scripting. A maintained fork of Remotely, with a French and English UI.*
+*Self-hosted remote control and remote scripting. A maintained fork of Remotely, with a French, English and Brazilian Portuguese UI.*
 
 [![Build](https://github.com/jeremychn/amarre/actions/workflows/build.yml/badge.svg)](https://github.com/jeremychn/amarre/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/jeremychn/amarre?label=release)](https://github.com/jeremychn/amarre/releases)
@@ -131,7 +131,7 @@ Les données, les clés et les agents sont sur l'hôte : revenir en arrière con
 
 ## Langues
 
-L'interface existe en français (par défaut) et en anglais : pages du serveur, e-mails, viewer et client desktop. La langue se choisit pour tout le serveur dans **Configuration du serveur › Langue**. La documentation reste en français.
+L'interface existe en français (par défaut), en anglais et en portugais du Brésil : pages du serveur, e-mails, viewer et client desktop. La langue se choisit pour tout le serveur dans **Configuration du serveur › Langue**. La documentation reste en français.
 
 Pour ajouter ou corriger une langue : [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
